@@ -163,6 +163,22 @@
     input::placeholder, textarea::placeholder { color: #64748b; }
     input[type="file"] { padding: 8px 10px; font-size: 12.5px; }
 
+    /* Player Search Suggestions Dropdown */
+    .search-wrap { position: relative; flex: 1; }
+    .suggest-box {
+      position: absolute; top: 100%; left: 0; right: 0; z-index: 40;
+      background: #0d2b20; border: 1.5px solid var(--gold); border-radius: 10px;
+      max-height: 190px; overflow-y: auto; display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55); margin-top: 2px;
+    }
+    .suggest-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 11px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer; font-size: 13px;
+    }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:hover, .suggest-item:active { background: #164e39; }
+
     /* Player & Match Rows */
     .item-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -369,16 +385,26 @@
           </div>
         </div>
 
-        <label>Add Player to Team A (Enter ID e.g. DCC001)</label>
-        <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center;">
-          <input id="idInputA" placeholder="DCC001" style="margin:0;text-transform:uppercase;" />
+        <label>Add Player to Team A (Search Name or ID e.g. DCC001 / Nivas)</label>
+        <div style="display:flex;gap:6px;margin-bottom:8px;align-items:flex-start;">
+          <div class="search-wrap">
+            <input id="idInputA" placeholder="Name or ID (e.g. DCC001 / Rahul)" style="margin:0;"
+                   oninput="showTeamSuggestions('A')" onfocus="showTeamSuggestions('A')"
+                   onkeydown="if(event.key==='Enter') quickAddTeamPlayer('A')" autocomplete="off" />
+            <div id="suggestA" class="suggest-box"></div>
+          </div>
           <button class="btn btn-gold" style="white-space:nowrap;min-height:44px;" onclick="quickAddTeamPlayer('A')">+ Add</button>
         </div>
         <div id="teamAList" style="margin-bottom:10px;"></div>
 
-        <label>Add Player to Team B (Enter ID e.g. DCC002)</label>
-        <div style="display:flex;gap:6px;margin-bottom:8px;align-items:center;">
-          <input id="idInputB" placeholder="DCC002" style="margin:0;text-transform:uppercase;" />
+        <label>Add Player to Team B (Search Name or ID e.g. DCC002 / Amit)</label>
+        <div style="display:flex;gap:6px;margin-bottom:8px;align-items:flex-start;">
+          <div class="search-wrap">
+            <input id="idInputB" placeholder="Name or ID (e.g. DCC002 / Amit)" style="margin:0;"
+                   oninput="showTeamSuggestions('B')" onfocus="showTeamSuggestions('B')"
+                   onkeydown="if(event.key==='Enter') quickAddTeamPlayer('B')" autocomplete="off" />
+            <div id="suggestB" class="suggest-box"></div>
+          </div>
           <button class="btn btn-gold" style="white-space:nowrap;min-height:44px;" onclick="quickAddTeamPlayer('B')">+ Add</button>
         </div>
         <div id="teamBList" style="margin-bottom:12px;"></div>
@@ -947,26 +973,84 @@
       `).join("");
     }
 
-    // Live Match Setup & Scoring
-    function quickAddTeamPlayer(team) {
+    // Live Match Setup & Scoring (Search by Name or ID)
+    function showTeamSuggestions(team) {
       const input = document.getElementById(team === "A" ? "idInputA" : "idInputB");
-      const pid = input.value.trim().toUpperCase();
+      const box = document.getElementById(team === "A" ? "suggestA" : "suggestB");
+      const q = input.value.trim().toLowerCase();
+      if (!q) {
+        box.style.display = "none";
+        return;
+      }
+      const matches = state.players.filter(p =>
+        p.id.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)
+      ).slice(0, 8);
+
+      if (!matches.length) {
+        box.innerHTML = `<div class="suggest-item" style="color:var(--muted);">No player found</div>`;
+      } else {
+        box.innerHTML = matches.map(p => `
+          <div class="suggest-item" onclick="selectTeamPlayer('${team}', '${p.id}')">
+            <span><b>${p.name}</b> <span style="font-size:11px;color:var(--muted);">(${p.role})</span></span>
+            <span class="id-chip">${p.id}</span>
+          </div>
+        `).join("");
+      }
+      box.style.display = "block";
+    }
+
+    function selectTeamPlayer(team, pid) {
       const player = state.players.find(p => p.id === pid);
-      if (!player) return alert("Player ID '" + pid + "' nahi mila!");
+      if (!player) return;
       const arr = team === "A" ? setupTeamA : setupTeamB;
       if (!arr.includes(pid)) arr.push(pid);
-      input.value = "";
+      document.getElementById(team === "A" ? "idInputA" : "idInputB").value = "";
+      document.getElementById(team === "A" ? "suggestA" : "suggestB").style.display = "none";
       renderSetupTeams();
-      showSuccess("Player Added!", `${player.name} added to Team ${team}.`);
+      showSuccess("Player Added!", `${player.name} (${pid}) added to Team ${team}.`);
     }
+
+    function quickAddTeamPlayer(team) {
+      const input = document.getElementById(team === "A" ? "idInputA" : "idInputB");
+      const q = input.value.trim().toLowerCase();
+      if (!q) return alert("Player ka Name ya ID likhein!");
+
+      const player =
+        state.players.find(p => p.id.toLowerCase() === q) ||
+        state.players.find(p => p.name.toLowerCase() === q) ||
+        state.players.find(p => p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q));
+
+      if (!player) return alert(`'${input.value}' naam ya ID ka koi player nahi mila!`);
+      selectTeamPlayer(team, player.id);
+    }
+
+    function removeTeamPlayer(team, pid) {
+      if (team === "A") setupTeamA = setupTeamA.filter(id => id !== pid);
+      else setupTeamB = setupTeamB.filter(id => id !== pid);
+      renderSetupTeams();
+    }
+
     function renderSetupTeams() {
-      const draw = arr => arr.map(id => {
+      const draw = (team, arr) => arr.map(id => {
         const p = state.players.find(x => x.id === id);
-        return `<span class="badge-btn" style="margin:2px;">${p ? p.name : id} (${id})</span>`;
+        return `<span class="badge-btn" style="margin:2px;">
+          ${p ? p.name : id} (${id})
+          <b onclick="removeTeamPlayer('${team}','${id}')" style="color:#fca5a5;margin-left:4px;cursor:pointer;">✕</b>
+        </span>`;
       }).join("") || `<span style="font-size:11px;color:var(--muted);">No players added yet</span>`;
-      document.getElementById("teamAList").innerHTML = draw(setupTeamA);
-      document.getElementById("teamBList").innerHTML = draw(setupTeamB);
+      document.getElementById("teamAList").innerHTML = draw("A", setupTeamA);
+      document.getElementById("teamBList").innerHTML = draw("B", setupTeamB);
     }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) {
+        const sA = document.getElementById("suggestA");
+        const sB = document.getElementById("suggestB");
+        if (sA) sA.style.display = "none";
+        if (sB) sB.style.display = "none";
+      }
+    });
+
     function startLiveMatch() {
       const tA = document.getElementById("teamAName").value.trim() || "Team A";
       const tB = document.getElementById("teamBName").value.trim() || "Team B";

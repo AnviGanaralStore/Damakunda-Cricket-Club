@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.anviganaralstore.twa",
+        "sha256_cert_fingerprints": ["55:7A:AB:4D:C5:C0:2A:44:6F:C0:12:46:46:75:CE:61:8D:4A:76:47:CA:E8:A9:C4:48:22:1F:A9:FE:BF:66:01"]
+      }
+    }]

@@ -1,1938 +1,1059 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Damakunda Cricket Club • Live Score & Records</title>
-
-  <!-- Custom DCC Shield Logo embedded as Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23064e3b'/%3E%3C/linearGradient%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fde047'/%3E%3Cstop offset='100%25' stop-color='%23d97706'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M60 8 L104 24 L104 64 C104 90 84 106 60 114 C36 106 16 90 16 64 L16 24 Z' fill='url(%23g)' stroke='url(%23gold)' stroke-width='5'/%3E%3Ccircle cx='60' cy='54' r='18' fill='%23dc2626' stroke='%23fef08a' stroke-width='2.5'/%3E%3Ctext x='60' y='92' text-anchor='middle' fill='%23ffffff' font-family='Arial, sans-serif' font-weight='900' font-size='22'%3EDCC%3C/text%3E%3C/svg%3E" />
-
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Font: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Damakunda Cricket Club — Live Score & Record Book</title>
+  <meta name="theme-color" content="#0f3d2e" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L88 18 L88 50 C88 73 71 89 50 96 C29 89 12 73 12 50 L12 18 Z' fill='%230f3d2e' stroke='%23f59e0b' stroke-width='5'/%3E%3Ccircle cx='50' cy='48' r='18' fill='%23b91c1c' stroke='%23fef08a' stroke-width='2'/%3E%3Ctext x='50' y='80' text-anchor='middle' font-size='16' font-weight='bold' fill='%23f59e0b' font-family='Arial'%3EDCC%3C/text%3E%3C/svg%3E" />
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #060b16;
-      background-image:
-        radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.14), transparent 40%),
-        radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.08), transparent 35%);
-      color: #f1f5f9;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --bg: #071912;
+      --card: #0d2b20;
+      --card-2: #12382a;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(245, 158, 11, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; min-height: 100vh; }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 50;
+      background: linear-gradient(135deg, #062118 0%, #0f3d2e 100%);
+      border-bottom: 2px solid var(--gold);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand svg { width: 40px; height: 40px; flex-shrink: 0; }
+    .brand-text h1 { font-size: 15px; font-weight: 800; color: var(--gold-light); letter-spacing: 0.4px; line-height: 1.1; }
+    .brand-text p { font-size: 10.5px; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .badge-btn {
+      border: 1px solid var(--border); background: rgba(0,0,0,0.3); color: var(--text);
+      padding: 5px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .dot.syncing { background: #f59e0b; }
+    .dot.offline { background: #ef4444; }
+    .admin-btn.unlocked { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #6ee7b7; }
+    .admin-btn.locked { background: rgba(239, 68, 68, 0.15); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+
+    /* Container */
+    .container { max-width: 960px; margin: 0 auto; padding: 12px; }
+
+    /* Auto-Sliding Banner */
+    .banner-wrap {
+      position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 14px;
+      border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+      background: #0d2b20;
+    }
+    .banner-track { display: flex; transition: transform 0.45s cubic-bezier(.4,0,.2,1); }
+    .banner-slide {
+      min-width: 100%; padding: 16px 16px 26px; color: #fff;
+      display: flex; flex-direction: column; gap: 6px; position: relative;
+    }
+    .banner-badge {
+      display: inline-block; width: fit-content; font-size: 10px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.7px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(0,0,0,0.35); color: var(--gold-light); border: 1px solid rgba(255,255,255,0.2);
+    }
+    .banner-slide h2 { font-size: 17px; font-weight: 800; line-height: 1.25; }
+    .banner-slide p { font-size: 12.5px; opacity: 0.92; line-height: 1.35; }
+    .banner-manage-btn {
+      position: absolute; top: 10px; right: 10px; z-index: 5;
+      background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.3); color: #fff;
+      font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 8px; cursor: pointer;
+    }
+    .banner-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 4;
+      background: rgba(0,0,0,0.45); color: #fff; border: none; width: 28px; height: 28px;
+      border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .banner-arrow.prev { left: 6px; }
+    .banner-arrow.next { right: 6px; }
+    .banner-dots {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 6px; z-index: 4;
+    }
+    .banner-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.4);
+      cursor: pointer; border: none; transition: 0.2s;
+    }
+    .banner-dot.active { width: 18px; border-radius: 4px; background: var(--gold); }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 14px; font-weight: 800; color: var(--gold-light);
+      margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+    .stat-box {
+      background: var(--card-2); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .stat-val { font-size: 22px; font-weight: 800; color: var(--gold); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Cap Cards */
+    .cap-card {
+      display: flex; align-items: center; gap: 10px; padding: 11px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .cap-card.orange { background: linear-gradient(135deg, #7c2d12, #c2410c); }
+    .cap-card.purple { background: linear-gradient(135deg, #4c1d95, #6d28d9); }
+    .avatar {
+      width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--gold); background: #0f3d2e; flex-shrink: 0;
+    }
+    .avatar-sm { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold); }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 13px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: var(--gold); color: #062118; }
+    .btn-green { background: var(--green); color: #042f2e; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-dark { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.15); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18); background: #061c14; color: #fff;
+      font-size: 13.5px; outline: none; margin-bottom: 10px;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+
+    /* Player & Match Rows */
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-2); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 10px; margin-bottom: 8px;
+    }
+    .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .item-info h4 { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-info p { font-size: 11.5px; color: var(--muted); }
+    .id-chip {
+      display: inline-block; font-size: 10px; font-weight: 800; color: #062118;
+      background: var(--gold); padding: 1px 6px; border-radius: 5px; margin-left: 4px;
     }
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 9999px; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    .glass-card {
-      background: rgba(15, 23, 42, 0.86);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      backdrop-filter: blur(10px);
+    /* Scoring Keypad */
+    .scoreboard {
+      background: linear-gradient(135deg, #062118, #14532d);
+      border: 2px solid var(--gold); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 12px;
     }
-
-    .nav-active {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: #ffffff;
-      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+    .score-big { font-size: 38px; font-weight: 900; color: var(--gold-light); line-height: 1.05; }
+    .score-sub { font-size: 13px; color: #d1fae5; margin-top: 4px; }
+    .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .key-btn {
+      padding: 13px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15);
+      background: var(--card-2); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
     }
+    .key-btn.k4 { background: #1d4ed8; }
+    .key-btn.k6 { background: #7e22ce; }
+    .key-btn.kw { background: #dc2626; }
+    .key-btn.ke { background: #b45309; }
+    .ball-log { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; }
+    .ball-pill {
+      min-width: 30px; height: 30px; border-radius: 50%; font-size: 11.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.12); flex-shrink: 0;
+    }
+    .ball-pill.w { background: #dc2626; }
+    .ball-pill.b4 { background: #2563eb; }
+    .ball-pill.b6 { background: #7c3aed; }
 
-    /* Banner Slider Transitions */
-    #banner-track {
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: #062118; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 7px 4px 10px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
+    }
+    .nav-btn span.ico { font-size: 18px; }
+    .nav-btn.active { color: var(--gold); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--gold); border-radius: 16px;
+      width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto; padding: 16px;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .empty { text-align: center; color: var(--muted); font-size: 12.5px; padding: 18px 8px; }
+    .toast {
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #042f2e; font-weight: 800; font-size: 12.5px;
+      padding: 8px 16px; border-radius: 999px; z-index: 200; display: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-24 md:pb-10">
+<body>
 
-  <!-- Toast Notifications -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
-
-  <!-- Custom Modal (Scorecards & Confirmations - no alert/confirm used) -->
-  <div id="modal-overlay" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-    <div id="modal-content" class="glass-card rounded-2xl max-w-xl w-full max-h-[88vh] overflow-y-auto p-5 border border-emerald-500/30 shadow-2xl"></div>
-  </div>
-
-  <!-- Header with Custom Sporty DCC SVG Logo -->
-  <header class="sticky top-0 z-30 bg-slate-950/92 backdrop-blur-md border-b border-slate-800/80">
-    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
-        <!-- Crisp Sporty Inline SVG Logo for Damakunda Cricket Club -->
-        <div class="w-12 h-12 shrink-0 drop-shadow-[0_4px_12px_rgba(16,185,129,0.35)]">
-          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Damakunda Cricket Club Logo">
-            <defs>
-              <linearGradient id="shieldBg" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#065f46" />
-                <stop offset="50%" stop-color="#0f172a" />
-                <stop offset="100%" stop-color="#022c22" />
-              </linearGradient>
-              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fef08a" />
-                <stop offset="50%" stop-color="#f59e0b" />
-                <stop offset="100%" stop-color="#b45309" />
-              </linearGradient>
-              <radialGradient id="ballGrad" cx="35%" cy="35%" r="65%">
-                <stop offset="0%" stop-color="#ef4444" />
-                <stop offset="70%" stop-color="#b91c1c" />
-                <stop offset="100%" stop-color="#7f1d1d" />
-              </radialGradient>
-            </defs>
-            <!-- Golden Crown Accent -->
-            <path d="M42 18 L48 6 L60 15 L72 6 L78 18 Z" fill="url(#goldGrad)" stroke="#78350f" stroke-width="1.2" />
-            <!-- Outer Shield -->
-            <path d="M60 16 L102 29 L102 62 C102 88 83 105 60 113 C37 105 18 88 18 62 L18 29 Z"
-                  fill="url(#shieldBg)" stroke="url(#goldGrad)" stroke-width="4.5" stroke-linejoin="round" />
-            <!-- Inner Shield Trim -->
-            <path d="M60 22 L95 33 L95 61 C95 83 79 98 60 105 C41 98 25 83 25 61 L25 33 Z"
-                  fill="none" stroke="#10b981" stroke-width="1.5" stroke-opacity="0.7" />
-            <!-- Golden Laurel Leaves (Left & Right) -->
-            <g fill="url(#goldGrad)" opacity="0.9">
-              <ellipse cx="29" cy="68" rx="3" ry="6" transform="rotate(-35 29 68)" />
-              <ellipse cx="33" cy="78" rx="3" ry="6" transform="rotate(-55 33 78)" />
-              <ellipse cx="91" cy="68" rx="3" ry="6" transform="rotate(35 91 68)" />
-              <ellipse cx="87" cy="78" rx="3" ry="6" transform="rotate(55 87 78)" />
-            </g>
-            <!-- Crossed Cricket Bats -->
-            <g stroke="#78350f" stroke-width="1">
-              <!-- Bat 1 -->
-              <g transform="rotate(42 60 54)">
-                <rect x="57" y="25" width="6" height="17" rx="2" fill="#f1f5f9" />
-                <rect x="54.5" y="42" width="11" height="36" rx="2.5" fill="#fde68a" />
-                <line x1="60" y1="42" x2="60" y2="76" stroke="#d97706" stroke-width="1" />
-              </g>
-              <!-- Bat 2 -->
-              <g transform="rotate(-42 60 54)">
-                <rect x="57" y="25" width="6" height="17" rx="2" fill="#f1f5f9" />
-                <rect x="54.5" y="42" width="11" height="36" rx="2.5" fill="#fde68a" />
-                <line x1="60" y1="42" x2="60" y2="76" stroke="#d97706" stroke-width="1" />
-              </g>
-            </g>
-            <!-- Red Leather Cricket Ball -->
-            <circle cx="60" cy="52" r="14.5" fill="url(#ballGrad)" stroke="#fef08a" stroke-width="1.5" />
-            <!-- White Seam -->
-            <path d="M49 44 Q60 52 71 60" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="2.5 2" />
-            <path d="M51 42 Q62 50 73 58" fill="none" stroke="#fef08a" stroke-width="1" stroke-dasharray="2 2" opacity="0.8" />
-            <!-- DCC Monogram Banner -->
-            <rect x="31" y="75" width="58" height="20" rx="5" fill="#0f172a" stroke="url(#goldGrad)" stroke-width="1.8" />
-            <text x="60" y="89.5" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="14" letter-spacing="2">DCC</text>
-          </svg>
-        </div>
-
-        <div class="leading-tight">
-          <h1 class="text-sm sm:text-lg font-black tracking-tight text-white">Damakunda Cricket Club</h1>
-          <p class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5">
-            <i class="fa-solid fa-location-dot text-amber-400 text-[10px]"></i>
-            Sonaraithari, Deoghar (JH)
-          </p>
-        </div>
-      </div>
-
-      <!-- Header Right Actions -->
-      <div class="flex items-center gap-2">
-        <!-- Firebase Sync Status Badge -->
-        <div id="sync-status-badge" class="bg-slate-900 border border-slate-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-amber-300">
-          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span id="sync-status-text">Syncing...</span>
-        </div>
-        <!-- Manual Sync Button -->
-        <button id="btn-sync-now" title="Sync Now with Firebase"
-          class="bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold p-2 rounded-xl flex items-center justify-center transition active:scale-95">
-          <i id="sync-refresh-icon" class="fa-solid fa-rotate text-emerald-400"></i>
-        </button>
-        <button id="btn-export-top" title="Export JSON Backup"
-          class="bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition active:scale-95">
-          <i class="fa-solid fa-download text-emerald-400"></i>
-          <span class="hidden sm:inline">Backup</span>
-        </button>
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <!-- Custom DCC Inline SVG Logo -->
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <path d="M60 6 L106 22 L106 58 C106 86 86 105 60 114 C34 105 14 86 14 58 L14 22 Z" fill="#0f3d2e" stroke="#f59e0b" stroke-width="5"/>
+        <g transform="translate(60,54)">
+          <rect x="-4" y="-32" width="8" height="44" rx="2" fill="#e2b98a" transform="rotate(-40)"/>
+          <rect x="-4" y="-32" width="8" height="44" rx="2" fill="#e2b98a" transform="rotate(40)"/>
+        </g>
+        <circle cx="60" cy="50" r="14" fill="#b91c1c" stroke="#fef08a" stroke-width="2"/>
+        <path d="M22 76 L98 76 L92 94 L28 94 Z" fill="#f59e0b"/>
+        <text x="60" y="89" text-anchor="middle" font-size="11.5" font-weight="900" fill="#062118" font-family="Arial">DAMAKUNDA</text>
+      </svg>
+      <div class="brand-text">
+        <h1>Damakunda Cricket Club</h1>
+        <p>Sonaraithari, Deoghar</p>
       </div>
     </div>
-
-    <!-- Desktop Navigation Tabs -->
-    <nav class="max-w-6xl mx-auto px-4 pb-2.5 hidden md:flex items-center gap-2 overflow-x-auto no-scrollbar">
-      <button data-tab="home" class="nav-tab nav-active px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition whitespace-nowrap">
-        <i class="fa-solid fa-house"></i> Dashboard
+    <div class="header-actions">
+      <button class="badge-btn" onclick="pullFromCloud(true)" title="Sync Now">
+        <span id="syncDot" class="dot"></span>
+        <span id="syncTxt">Connecting</span>
       </button>
-      <button data-tab="players" class="nav-tab bg-slate-900 hover:bg-slate-800 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition whitespace-nowrap">
-        <i class="fa-solid fa-id-card"></i> Players & ID
+      <button id="adminToggleBtn" class="badge-btn admin-btn locked" onclick="toggleAdminAuth()">
+        🔒 Admin
       </button>
-      <button data-tab="new-match" class="nav-tab bg-slate-900 hover:bg-slate-800 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition whitespace-nowrap">
-        <i class="fa-solid fa-plus-circle"></i> New Match
-      </button>
-      <button data-tab="live" class="nav-tab bg-slate-900 hover:bg-slate-800 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition whitespace-nowrap">
-        <i class="fa-solid fa-tower-broadcast"></i> Live Scoring
-      </button>
-      <button data-tab="leaderboard" class="nav-tab bg-slate-900 hover:bg-slate-800 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition whitespace-nowrap">
-        <i class="fa-solid fa-trophy"></i> Leaderboard
-      </button>
-      <button data-tab="history" class="nav-tab bg-slate-900 hover:bg-slate-800 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition whitespace-nowrap">
-        <i class="fa-solid fa-clock-rotate-left"></i> History
-      </button>
-      <button data-tab="settings" class="nav-tab bg-slate-900 hover:bg-slate-800 text-slate-300 px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition whitespace-nowrap">
-        <i class="fa-solid fa-database"></i> Backup
-      </button>
-    </nav>
+    </div>
   </header>
 
-  <!-- ==================== TOP AUTO-SLIDING UPDATES BANNER ==================== -->
-  <div id="updates-banner-wrapper" class="max-w-6xl w-full mx-auto px-4 pt-3.5">
-    <div class="relative rounded-2xl overflow-hidden border border-slate-700/70 shadow-xl bg-slate-900 group select-none" id="banner-carousel">
-      <!-- Slides Track -->
-      <div id="banner-track" class="flex"></div>
+  <main class="container">
 
-      <!-- Prev / Next Arrows -->
-      <button id="banner-prev" aria-label="Previous Slide"
-        class="hidden sm:flex items-center justify-center absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 hover:bg-black/75 text-white border border-white/15 backdrop-blur-sm transition opacity-80 hover:opacity-100">
-        <i class="fa-solid fa-chevron-left text-xs"></i>
-      </button>
-      <button id="banner-next" aria-label="Next Slide"
-        class="hidden sm:flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 hover:bg-black/75 text-white border border-white/15 backdrop-blur-sm transition opacity-80 hover:opacity-100">
-        <i class="fa-solid fa-chevron-right text-xs"></i>
-      </button>
-
-      <!-- Manage Banners Button -->
-      <button onclick="openBannerManager()" title="Add or Edit Update Slides"
-        class="absolute top-2.5 right-2.5 bg-black/45 hover:bg-black/75 text-white/90 hover:text-white border border-white/20 backdrop-blur-sm text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition z-10">
-        <i class="fa-solid fa-pen-to-square text-amber-400"></i>
-        <span>Updates</span>
-      </button>
-
-      <!-- Pagination Dots -->
-      <div id="banner-dots" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10"></div>
+    <!-- Auto-Sliding Updates & Highlights Banner -->
+    <div class="banner-wrap" id="bannerWrap">
+      <button class="banner-manage-btn" onclick="openBannerModal()">⚙️ Updates</button>
+      <button class="banner-arrow prev" onclick="moveSlide(-1)">‹</button>
+      <div class="banner-track" id="bannerTrack"></div>
+      <button class="banner-arrow next" onclick="moveSlide(1)">›</button>
+      <div class="banner-dots" id="bannerDots"></div>
     </div>
-  </div>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+    <!-- TAB: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-pane active">
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div class="stat-box"><div class="stat-val" id="dMatches">0</div><div class="stat-lbl">Total Matches</div></div>
+        <div class="stat-box"><div class="stat-val" id="dRuns">0</div><div class="stat-lbl">Total Runs</div></div>
+        <div class="stat-box"><div class="stat-val" id="dWickets">0</div><div class="stat-lbl">Total Wickets</div></div>
+        <div class="stat-box"><div class="stat-val" id="dPlayers">0</div><div class="stat-lbl">Total Players</div></div>
+      </div>
 
-    <!-- ==================== TAB 1: DASHBOARD / HOME ==================== -->
-    <section id="tab-home" class="tab-panel space-y-5">
-      <!-- Hero Banner -->
-      <div class="rounded-2xl bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 border border-emerald-500/30 p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="text-center sm:text-left space-y-1.5">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-bold">
-            <i class="fa-solid fa-crown text-[10px]"></i> Official Village Record Book
-          </span>
-          <h2 class="text-xl sm:text-2xl font-black text-white">Damakunda Cricket Club</h2>
-          <p class="text-xs sm:text-sm text-slate-300 max-w-lg">
-            Har match ka ball-by-ball score, har khiladi ki unique ID & photo, aur lifetime stats (Runs, Balls, Strike Rate, 4s, 6s, Wickets) ek jagah.
-          </p>
-          <div class="flex flex-wrap justify-center sm:justify-start gap-2.5 pt-2">
-            <button onclick="switchTab('new-match')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-900/40 transition active:scale-95 flex items-center gap-2">
-              <i class="fa-solid fa-play"></i> New Match
-            </button>
-            <button onclick="switchTab('players')" class="bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl border border-slate-700 transition active:scale-95 flex items-center gap-2">
-              <i class="fa-solid fa-user-plus text-emerald-400"></i> Add Player
-            </button>
-            <button onclick="switchTab('leaderboard')" class="bg-amber-600/90 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition active:scale-95 flex items-center gap-2">
-              <i class="fa-solid fa-trophy"></i> Leaderboard
-            </button>
-          </div>
-        </div>
-        <div class="hidden sm:block text-center shrink-0">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Next Auto Player ID</div>
-          <div id="home-next-id" class="text-3xl font-black text-amber-400 mt-1">DCC007</div>
-          <div class="text-[11px] text-emerald-400 font-semibold mt-1">Ready for Registration</div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="cap-card orange" id="orangeCapCard"></div>
+        <div class="cap-card purple" id="purpleCapCard"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Quick Actions</div>
+        <div class="grid-2">
+          <button class="btn btn-gold" onclick="switchTab('live')">🏏 Start Live Match</button>
+          <button class="btn btn-green" onclick="openPlayerModal()">➕ Add Player (Admin)</button>
         </div>
       </div>
 
-      <!-- Quick Club Stats Grid -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div class="glass-card rounded-2xl p-4">
-          <div class="text-xs text-slate-400 font-medium flex items-center justify-between">
-            Total Matches <i class="fa-solid fa-baseball-bat-ball text-emerald-400"></i>
-          </div>
-          <div id="stat-total-matches" class="text-2xl sm:text-3xl font-black text-white mt-1">0</div>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <div class="text-xs text-slate-400 font-medium flex items-center justify-between">
-            Total Players <i class="fa-solid fa-users text-amber-400"></i>
-          </div>
-          <div id="stat-total-players" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">0</div>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <div class="text-xs text-slate-400 font-medium flex items-center justify-between">
-            Total Runs <i class="fa-solid fa-fire text-orange-400"></i>
-          </div>
-          <div id="stat-total-runs" class="text-2xl sm:text-3xl font-black text-orange-400 mt-1">0</div>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <div class="text-xs text-slate-400 font-medium flex items-center justify-between">
-            Total Wickets <i class="fa-solid fa-bowling-ball text-purple-400"></i>
-          </div>
-          <div id="stat-total-wickets" class="text-2xl sm:text-3xl font-black text-purple-400 mt-1">0</div>
-        </div>
-      </div>
-
-      <!-- Live Match Alert (shown if match in progress) -->
-      <div id="home-live-banner" class="hidden glass-card rounded-2xl p-4 border-l-4 border-red-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-red-400 uppercase">
-            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> Live Match In Progress
-          </span>
-          <div id="home-live-summary" class="text-base font-extrabold text-white mt-0.5"></div>
-        </div>
-        <button onclick="switchTab('live')" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shrink-0">
-          Resume Scoring <i class="fa-solid fa-arrow-right ml-1"></i>
-        </button>
-      </div>
-
-      <!-- Latest Match Summary Card -->
-      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm sm:text-base font-extrabold text-white"><i class="fa-solid fa-clock-rotate-left text-emerald-400 mr-2"></i>Latest Match Result</h3>
-          <button onclick="switchTab('history')" class="text-xs font-semibold text-emerald-400 hover:underline">View All</button>
-        </div>
-        <div id="home-latest-match"></div>
+      <div class="card">
+        <div class="card-title">Recent Matches <button class="btn btn-dark btn-sm" onclick="switchTab('history')">View All</button></div>
+        <div id="recentMatchesList"></div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: PLAYERS & AUTO ID ==================== -->
-    <section id="tab-players" class="tab-panel hidden space-y-5">
-      <!-- Registration Form -->
-      <div class="glass-card rounded-2xl p-4 sm:p-6">
-        <div class="flex items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-white">Add New Player</h2>
-            <p class="text-xs text-slate-400">Auto-generated Player ID: <span id="preview-next-id" class="text-amber-400 font-bold">DCC007</span></p>
+    <!-- TAB: LIVE SCORING (Public / Daily Scorer Mode - NO PIN needed) -->
+    <section id="tab-live" class="tab-pane">
+      <div id="matchSetupCard" class="card">
+        <div class="card-title">🏏 New Match Setup (Daily Scoring)</div>
+        <div class="grid-2">
+          <div><label>Team A Name</label><input id="teamAName" value="Damakunda XI" /></div>
+          <div><label>Team B Name</label><input id="teamBName" value="Sonaraithari XI" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Overs</label><input id="matchOvers" type="number" min="1" max="50" value="6" /></div>
+          <div><label>Batting First</label>
+            <select id="battingFirst"><option value="A">Team A</option><option value="B">Team B</option></select>
           </div>
-          <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold">Photo + Auto ID</span>
         </div>
 
-        <form id="player-form" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-          <!-- Photo Upload -->
-          <div class="md:col-span-3 flex flex-col items-center gap-2">
-            <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-dashed border-emerald-500/60 bg-slate-900 flex items-center justify-center relative">
-              <img id="new-player-photo-preview" src="" alt="Preview" class="w-full h-full object-cover hidden" />
-              <div id="new-player-photo-placeholder" class="text-center p-2">
-                <i class="fa-solid fa-camera text-emerald-400 text-xl"></i>
-                <div class="text-[10px] text-slate-400 mt-1">Upload Photo</div>
-              </div>
-            </div>
-            <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-              <i class="fa-solid fa-upload mr-1"></i> Choose Photo
-              <input id="new-player-photo" type="file" accept="image/*" class="hidden" />
-            </label>
-          </div>
+        <!-- Quick Add by Player ID -->
+        <label>Add Player to Team A (Enter ID e.g. DCC001)</label>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input id="idInputA" placeholder="DCC001" style="margin:0;text-transform:uppercase;" />
+          <button class="btn btn-gold btn-sm" onclick="quickAddTeamPlayer('A')">+ Add</button>
+        </div>
+        <div id="teamAList" style="margin-bottom:10px;"></div>
 
-          <!-- Fields -->
-          <div class="md:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name *</label>
-              <input id="new-player-name" type="text" required placeholder="e.g., Rohit Kumar"
-                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+        <label>Add Player to Team B (Enter ID e.g. DCC002)</label>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input id="idInputB" placeholder="DCC002" style="margin:0;text-transform:uppercase;" />
+          <button class="btn btn-gold btn-sm" onclick="quickAddTeamPlayer('B')">+ Add</button>
+        </div>
+        <div id="teamBList" style="margin-bottom:12px;"></div>
+
+        <button class="btn btn-green btn-block" onclick="startLiveMatch()">🚀 Start Match Scoring</button>
+      </div>
+
+      <div id="liveScoringCard" style="display:none;">
+        <div class="scoreboard">
+          <div style="font-size:12px;color:var(--gold);font-weight:800;" id="liveMatchTitle"></div>
+          <div class="score-big" id="liveScoreText">0/0</div>
+          <div class="score-sub" id="liveOversText">Overs: 0.0 / 6 | CRR: 0.00</div>
+          <div class="score-sub" id="liveTargetText" style="color:var(--gold-light);margin-top:4px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="grid-2">
+            <div>
+              <label>Striker (Batsman)</label>
+              <select id="strikerSelect"></select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Jersey # (Optional)</label>
-              <input id="new-player-jersey" type="number" min="0" max="999" placeholder="e.g., 18"
-                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Player Role *</label>
-              <select id="new-player-role"
-                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
-                <option value="All-rounder">All-rounder</option>
-                <option value="Batsman">Batsman</option>
-                <option value="Bowler">Bowler</option>
-                <option value="Wicket-Keeper">Wicket-Keeper</option>
-              </select>
-            </div>
-            <div class="flex items-end">
-              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-900/40 transition active:scale-95 flex items-center justify-center gap-2">
-                <i class="fa-solid fa-user-check"></i> Save Player
-              </button>
+              <label>Bowler</label>
+              <select id="bowlerSelect"></select>
             </div>
           </div>
-        </form>
-      </div>
-
-      <!-- Search -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h3 class="text-base font-extrabold text-white">Club Squad (<span id="players-count-label">0</span>)</h3>
-        <div class="relative w-full sm:w-72">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-          <input id="player-search" type="text" placeholder="Search by Name or ID (DCC001)..."
-            class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-9 pr-4 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
-        </div>
-      </div>
-
-      <!-- Player Cards Grid -->
-      <div id="players-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- ==================== TAB 3: NEW MATCH & TEAM BUILDER ==================== -->
-    <section id="tab-new-match" class="tab-panel hidden space-y-5">
-      <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
-        <h2 class="text-base sm:text-lg font-extrabold text-white">Match Setup</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Match Title</label>
-            <input id="setup-match-title" type="text" value="Sunday Village Cup"
-              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          <div class="ball-log" id="ballLog"></div>
+          <div class="keypad">
+            <button class="key-btn" onclick="scoreBall(0)">0</button>
+            <button class="key-btn" onclick="scoreBall(1)">1</button>
+            <button class="key-btn" onclick="scoreBall(2)">2</button>
+            <button class="key-btn" onclick="scoreBall(3)">3</button>
+            <button class="key-btn k4" onclick="scoreBall(4)">4</button>
+            <button class="key-btn k6" onclick="scoreBall(6)">6</button>
+            <button class="key-btn kw" onclick="scoreBall('W')">W</button>
+            <button class="key-btn ke" onclick="scoreBall('WD')">WD</button>
+            <button class="key-btn ke" onclick="scoreBall('NB')">NB</button>
+            <button class="key-btn" onclick="scoreBall('LB')">LB</button>
+            <button class="key-btn" onclick="scoreBall('B')">B</button>
+            <button class="key-btn" onclick="undoBall()">↩</button>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Team A (Batting First)</label>
-            <input id="setup-team-a-name" type="text" value="Damakunda XI"
-              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Team B (Bowling First)</label>
-            <input id="setup-team-b-name" type="text" value="Sonaraithari Stars"
-              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Total Overs</label>
-            <select id="setup-overs" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
-              <option value="4">4 Overs</option>
-              <option value="6" selected>6 Overs</option>
-              <option value="8">8 Overs</option>
-              <option value="10">10 Overs</option>
-              <option value="12">12 Overs</option>
-              <option value="15">15 Overs</option>
-              <option value="20">20 Overs</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- Team Builders -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Team A -->
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 border-t-4 border-emerald-500">
-          <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-white text-sm sm:text-base">Team A Squad</h3>
-            <span id="team-a-count" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full">0 Players</span>
-          </div>
-          <div class="flex gap-2">
-            <input id="team-a-id-input" type="text" placeholder="Enter Player ID (e.g. DCC001)"
-              class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white uppercase placeholder:normal-case focus:outline-none focus:border-emerald-500" />
-            <button onclick="addPlayerToTeamById('A')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition active:scale-95 shrink-0">+ Add</button>
-          </div>
-          <div class="flex gap-2">
-            <select id="team-a-dropdown" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500"></select>
-            <button onclick="addPlayerToTeamFromDropdown('A')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl border border-slate-700 shrink-0">Select</button>
-          </div>
-          <div id="team-a-list" class="space-y-2 pt-1 max-h-64 overflow-y-auto"></div>
-        </div>
-
-        <!-- Team B -->
-        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3 border-t-4 border-amber-500">
-          <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-white text-sm sm:text-base">Team B Squad</h3>
-            <span id="team-b-count" class="text-xs font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full">0 Players</span>
-          </div>
-          <div class="flex gap-2">
-            <input id="team-b-id-input" type="text" placeholder="Enter Player ID (e.g. DCC004)"
-              class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white uppercase placeholder:normal-case focus:outline-none focus:border-amber-500" />
-            <button onclick="addPlayerToTeamById('B')" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition active:scale-95 shrink-0">+ Add</button>
-          </div>
-          <div class="flex gap-2">
-            <select id="team-b-dropdown" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-amber-500"></select>
-            <button onclick="addPlayerToTeamFromDropdown('B')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl border border-slate-700 shrink-0">Select</button>
-          </div>
-          <div id="team-b-list" class="space-y-2 pt-1 max-h-64 overflow-y-auto"></div>
-        </div>
-      </div>
-
-      <div class="flex justify-center pt-1">
-        <button id="btn-start-match" class="w-full sm:w-auto bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-extrabold text-sm sm:text-base px-8 py-3.5 rounded-2xl shadow-xl shadow-emerald-900/40 transition active:scale-95 flex items-center justify-center gap-2">
-          <i class="fa-solid fa-play"></i> Start Match & Live Scoring
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: LIVE SCORING ==================== -->
-    <section id="tab-live" class="tab-panel hidden space-y-4">
-      <div id="no-match-box" class="glass-card rounded-2xl p-8 text-center space-y-4">
-        <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-          <i class="fa-solid fa-baseball-bat-ball text-emerald-400 text-2xl"></i>
-        </div>
-        <h2 class="text-lg font-extrabold text-white">No Live Match Right Now</h2>
-        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">Start a new match by adding players with their Auto Player ID (like DCC001) to begin ball-by-ball scoring.</p>
-        <button onclick="switchTab('new-match')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-lg shadow-emerald-900/40 transition active:scale-95">
-          <i class="fa-solid fa-plus mr-1.5"></i> Start New Match
-        </button>
-      </div>
-
-      <div id="live-match-box" class="hidden space-y-4">
-        <!-- Scorecard Header -->
-        <div class="rounded-2xl bg-gradient-to-br from-emerald-950 via-slate-900 to-slate-950 border border-emerald-500/35 p-4 sm:p-6 shadow-xl">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-500/20 text-red-400 border border-red-500/30">
-              <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> LIVE
-            </span>
-            <span id="live-match-meta" class="text-xs text-slate-300 font-semibold"></span>
-          </div>
-
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <div id="live-batting-team" class="text-lg sm:text-xl font-black text-white">Team A</div>
-              <div class="flex items-baseline gap-3 mt-1">
-                <span id="live-score" class="text-4xl sm:text-5xl font-black text-emerald-400 tracking-tight">0/0</span>
-                <span id="live-overs" class="text-lg font-bold text-slate-300">(0.0 / 6)</span>
-              </div>
-              <div class="flex flex-wrap items-center gap-3 mt-1.5 text-xs font-semibold">
-                <span id="live-crr" class="text-slate-300">CRR: 0.00</span>
-                <span id="live-target-info" class="text-amber-300 hidden"></span>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap gap-2">
-              <button id="btn-swap-innings" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition active:scale-95">
-                <i class="fa-solid fa-repeat mr-1"></i> End Innings
-              </button>
-              <button id="btn-end-match" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition active:scale-95">
-                <i class="fa-solid fa-flag-checkered mr-1"></i> End Match & Save
-              </button>
-            </div>
-          </div>
-
-          <!-- This Over Balls -->
-          <div class="mt-4 pt-3 border-t border-slate-700/60 flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <span class="text-[11px] font-bold text-slate-400 uppercase shrink-0">This Over:</span>
-            <div id="current-over-balls" class="flex items-center gap-1.5"></div>
-          </div>
-        </div>
-
-        <!-- Crease Selection -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="glass-card rounded-2xl p-3.5 border-l-4 border-emerald-500">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase text-emerald-400">Striker ★</span>
-              <span id="striker-stat-badge" class="text-xs font-black text-white">0 (0)</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <img id="striker-photo" src="" alt="Striker" class="w-10 h-10 rounded-full object-cover border border-emerald-500/50 bg-slate-800 shrink-0" />
-              <select id="select-striker" class="w-full bg-slate-900 border border-slate-700 text-white text-xs font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-500"></select>
-            </div>
-            <div id="striker-extra" class="text-[11px] text-slate-400 mt-2">4s: 0 • 6s: 0 • SR: 0.0</div>
-          </div>
-
-          <div class="glass-card rounded-2xl p-3.5 border-l-4 border-slate-600">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase text-slate-400">Non-Striker</span>
-              <span id="nonstriker-stat-badge" class="text-xs font-black text-white">0 (0)</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <img id="nonstriker-photo" src="" alt="Non-Striker" class="w-10 h-10 rounded-full object-cover border border-slate-600 bg-slate-800 shrink-0" />
-              <select id="select-nonstriker" class="w-full bg-slate-900 border border-slate-700 text-white text-xs font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-500"></select>
-            </div>
-            <div id="nonstriker-extra" class="text-[11px] text-slate-400 mt-2">4s: 0 • 6s: 0 • SR: 0.0</div>
-          </div>
-
-          <div class="glass-card rounded-2xl p-3.5 border-l-4 border-amber-500">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[11px] font-bold uppercase text-amber-400">Bowler</span>
-              <span id="bowler-stat-badge" class="text-xs font-black text-white">0-0 (0.0)</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <img id="bowler-photo" src="" alt="Bowler" class="w-10 h-10 rounded-full object-cover border border-amber-500/50 bg-slate-800 shrink-0" />
-              <select id="select-bowler" class="w-full bg-slate-900 border border-slate-700 text-white text-xs font-semibold rounded-xl px-2.5 py-2 focus:outline-none focus:border-amber-500"></select>
-            </div>
-            <div id="bowler-extra" class="text-[11px] text-slate-400 mt-2">Runs: 0 • Wickets: 0</div>
-          </div>
-        </div>
-
-        <!-- Mobile-friendly Scoring Keypad -->
-        <div class="glass-card rounded-2xl p-4 sm:p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h3 class="text-sm font-extrabold text-white"><i class="fa-solid fa-bolt text-amber-400 mr-1.5"></i>Ball-by-Ball Keypad</h3>
-            <div class="flex items-center gap-2">
-              <button id="btn-undo-ball" class="text-xs font-bold text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 px-3 py-1.5 rounded-lg transition active:scale-95">
-                <i class="fa-solid fa-rotate-left mr-1"></i> Undo
-              </button>
-              <button id="btn-swap-strike" class="text-xs font-bold text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 px-3 py-1.5 rounded-lg transition active:scale-95">
-                <i class="fa-solid fa-right-left mr-1"></i> Swap Strike
-              </button>
-            </div>
-          </div>
-          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
-            <button onclick="recordBall('0')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-black text-xl py-4 rounded-xl transition active:scale-95">0</button>
-            <button onclick="recordBall('1')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-black text-xl py-4 rounded-xl transition active:scale-95">1</button>
-            <button onclick="recordBall('2')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-black text-xl py-4 rounded-xl transition active:scale-95">2</button>
-            <button onclick="recordBall('3')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-black text-xl py-4 rounded-xl transition active:scale-95">3</button>
-            <button onclick="recordBall('4')" class="bg-blue-600 hover:bg-blue-500 border border-blue-400/50 text-white font-black text-xl py-4 rounded-xl shadow-lg shadow-blue-900/30 transition active:scale-95">4</button>
-            <button onclick="recordBall('6')" class="bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/50 text-white font-black text-xl py-4 rounded-xl shadow-lg shadow-emerald-900/30 transition active:scale-95">6</button>
-            <button onclick="recordBall('W')" class="bg-red-600 hover:bg-red-500 border border-red-400/50 text-white font-black text-base py-4 rounded-xl shadow-lg shadow-red-900/30 transition active:scale-95">OUT (W)</button>
-            <button onclick="recordBall('WD')" class="bg-amber-600 hover:bg-amber-500 border border-amber-400/50 text-white font-extrabold text-sm py-4 rounded-xl transition active:scale-95">Wide (WD)</button>
-            <button onclick="recordBall('NB')" class="bg-purple-600 hover:bg-purple-500 border border-purple-400/50 text-white font-extrabold text-sm py-4 rounded-xl transition active:scale-95">No Ball</button>
-            <button onclick="recordBall('LB')" class="bg-slate-700 hover:bg-slate-600 border border-slate-500/50 text-white font-extrabold text-sm py-4 rounded-xl transition active:scale-95">Leg Bye (LB)</button>
-            <button onclick="recordBall('B')" class="bg-slate-700 hover:bg-slate-600 border border-slate-500/50 text-white font-extrabold text-sm py-4 rounded-xl transition active:scale-95">Bye (B)</button>
+          <div class="grid-2" style="margin-top:10px;">
+            <button class="btn btn-blue" onclick="switchInnings()" id="switchInnBtn">🔄 2nd Innings</button>
+            <button class="btn btn-gold" onclick="endAndSaveMatch()">✅ End & Save Match</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 5: LEADERBOARD ==================== -->
-    <section id="tab-leaderboard" class="tab-panel hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <!-- Orange Cap -->
-        <div class="glass-card rounded-2xl p-4 sm:p-5 border-t-4 border-orange-500 overflow-hidden">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center text-orange-400 text-lg">
-              <i class="fa-solid fa-crown"></i>
-            </div>
-            <div>
-              <h3 class="text-base font-black text-white">Orange Cap • Top Run Scorers</h3>
-              <p class="text-[11px] text-orange-400 font-semibold">Lifetime Batting Records</p>
-            </div>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead>
-                <tr class="text-[10px] uppercase text-slate-400 border-b border-slate-800">
-                  <th class="pb-2 pr-2">#</th>
-                  <th class="pb-2 pr-2">Player</th>
-                  <th class="pb-2 text-center">M</th>
-                  <th class="pb-2 text-center">Runs</th>
-                  <th class="pb-2 text-center">B</th>
-                  <th class="pb-2 text-center">SR</th>
-                  <th class="pb-2 text-center">4/6</th>
-                </tr>
-              </thead>
-              <tbody id="leaderboard-runs-body"></tbody>
-            </table>
-          </div>
+    <!-- TAB: PLAYERS -->
+    <section id="tab-players" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          Registered Players
+          <button class="btn btn-gold btn-sm" onclick="openPlayerModal()">+ Add Player</button>
         </div>
-
-        <!-- Purple Cap -->
-        <div class="glass-card rounded-2xl p-4 sm:p-5 border-t-4 border-purple-500 overflow-hidden">
-          <div class="flex items-center gap-3 mb-4">
-            <div class="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400 text-lg">
-              <i class="fa-solid fa-bowling-ball"></i>
-            </div>
-            <div>
-              <h3 class="text-base font-black text-white">Purple Cap • Top Wicket Takers</h3>
-              <p class="text-[11px] text-purple-400 font-semibold">Lifetime Bowling Records</p>
-            </div>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead>
-                <tr class="text-[10px] uppercase text-slate-400 border-b border-slate-800">
-                  <th class="pb-2 pr-2">#</th>
-                  <th class="pb-2 pr-2">Player</th>
-                  <th class="pb-2 text-center">M</th>
-                  <th class="pb-2 text-center">Wkts</th>
-                  <th class="pb-2 text-center">Runs</th>
-                </tr>
-              </thead>
-              <tbody id="leaderboard-wickets-body"></tbody>
-            </table>
-          </div>
-        </div>
+        <input id="playerSearch" placeholder="Search by Name or ID (e.g. DCC001)..." oninput="renderPlayers()" />
+        <div id="playersList"></div>
       </div>
     </section>
 
-    <!-- ==================== TAB 6: MATCH HISTORY ==================== -->
-    <section id="tab-history" class="tab-panel hidden space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base sm:text-lg font-extrabold text-white">Match History</h2>
-        <span id="history-count-label" class="text-xs font-semibold text-slate-400">0 Matches</span>
+    <!-- TAB: LEADERBOARD -->
+    <section id="tab-leaderboard" class="tab-pane">
+      <div class="card">
+        <div class="card-title">🧢 Orange Cap — Top Run Scorers</div>
+        <div id="orangeBoard"></div>
       </div>
-      <div id="history-list" class="space-y-3"></div>
+      <div class="card">
+        <div class="card-title">🟣 Purple Cap — Top Wicket Takers</div>
+        <div id="purpleBoard"></div>
+      </div>
     </section>
 
-    <!-- ==================== TAB 7: BACKUP & RESTORE ==================== -->
-    <section id="tab-settings" class="tab-panel hidden space-y-4">
-      <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
-        <h2 class="text-base sm:text-lg font-extrabold text-white">Data Backup & Restore</h2>
-        <p class="text-xs sm:text-sm text-slate-400">
-          Saare players, unke photos, IDs, aur match records aapke device ke <code class="text-emerald-400">localStorage</code> mein automatically save hote hain. Extra safety ke liye JSON backup file download karke rakhein.
-        </p>
+    <!-- TAB: MATCH HISTORY -->
+    <section id="tab-history" class="tab-pane">
+      <div class="card">
+        <div class="card-title">📜 Match History</div>
+        <div id="matchHistoryList"></div>
+      </div>
+    </section>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-          <button id="btn-export-json" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-4 py-3.5 rounded-xl flex items-center justify-center gap-2 transition active:scale-95">
-            <i class="fa-solid fa-download"></i> Export All Data (JSON)
-          </button>
-
-          <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold text-sm px-4 py-3.5 rounded-xl flex items-center justify-center gap-2 transition active:scale-95">
-            <i class="fa-solid fa-upload text-amber-400"></i> Import JSON Backup
-            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
-          </label>
+    <!-- TAB: BACKUP & SETTINGS -->
+    <section id="tab-settings" class="tab-pane">
+      <div class="card">
+        <div class="card-title">💾 Data Backup & Restore</div>
+        <div class="grid-2">
+          <button class="btn btn-green" onclick="exportBackup()">⬇️ Export JSON</button>
+          <button class="btn btn-blue" onclick="requireAdmin(()=>document.getElementById('importFile').click())">⬆️ Restore JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
         </div>
-
-        <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div class="text-sm font-bold text-red-400">Clear All Data / Demo Data</div>
-            <div class="text-xs text-slate-400">Isse sabhi players aur match history delete ho jayegi.</div>
-          </div>
-          <button id="btn-clear-data" class="bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/40 font-bold text-xs px-4 py-2.5 rounded-xl transition shrink-0">
-            <i class="fa-solid fa-trash mr-1"></i> Clear All Data
-          </button>
+      </div>
+      <div class="card">
+        <div class="card-title">🔐 Admin PIN & Danger Zone</div>
+        <label>Change Admin PIN (Requires Admin Unlock)</label>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <input id="newAdminPin" type="password" placeholder="New PIN" style="margin:0;" />
+          <button class="btn btn-gold" onclick="changeAdminPin()">Save PIN</button>
         </div>
+        <button class="btn btn-red btn-block" onclick="clearAllData()">🗑️ Reset All Club Data</button>
       </div>
     </section>
 
   </main>
 
-  <!-- Mobile Bottom Navigation Bar -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-1 py-2 grid grid-cols-6 gap-0.5">
-    <button data-tab="home" class="nav-tab-mobile flex flex-col items-center gap-0.5 py-1 text-emerald-400">
-      <i class="fa-solid fa-house text-sm"></i><span class="text-[9px] font-bold">Home</span>
-    </button>
-    <button data-tab="players" class="nav-tab-mobile flex flex-col items-center gap-0.5 py-1 text-slate-400">
-      <i class="fa-solid fa-id-card text-sm"></i><span class="text-[9px] font-bold">Players</span>
-    </button>
-    <button data-tab="new-match" class="nav-tab-mobile flex flex-col items-center gap-0.5 py-1 text-slate-400">
-      <i class="fa-solid fa-plus-circle text-sm"></i><span class="text-[9px] font-bold">Match</span>
-    </button>
-    <button data-tab="live" class="nav-tab-mobile flex flex-col items-center gap-0.5 py-1 text-slate-400">
-      <i class="fa-solid fa-tower-broadcast text-sm"></i><span class="text-[9px] font-bold">Live</span>
-    </button>
-    <button data-tab="leaderboard" class="nav-tab-mobile flex flex-col items-center gap-0.5 py-1 text-slate-400">
-      <i class="fa-solid fa-trophy text-sm"></i><span class="text-[9px] font-bold">Top</span>
-    </button>
-    <button data-tab="history" class="nav-tab-mobile flex flex-col items-center gap-0.5 py-1 text-slate-400">
-      <i class="fa-solid fa-clock-rotate-left text-sm"></i><span class="text-[9px] font-bold">History</span>
-    </button>
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span class="ico">🏠</span>Home</button>
+    <button class="nav-btn" data-tab="live" onclick="switchTab('live')"><span class="ico">🏏</span>Live</button>
+    <button class="nav-btn" data-tab="players" onclick="switchTab('players')"><span class="ico">👥</span>Players</button>
+    <button class="nav-btn" data-tab="leaderboard" onclick="switchTab('leaderboard')"><span class="ico">🏆</span>Leaders</button>
+    <button class="nav-btn" data-tab="history" onclick="switchTab('history')"><span class="ico">📜</span>History</button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span class="ico">⚙️</span>Backup</button>
   </nav>
 
+  <!-- Modal: Add / Edit Player (Admin Protected) -->
+  <div class="modal-bg" id="playerModal">
+    <div class="modal">
+      <div class="card-title"><span id="playerModalTitle">Add Player</span><button class="btn btn-dark btn-sm" onclick="closeModal('playerModal')">✕</button></div>
+      <input type="hidden" id="editPlayerId" />
+      <label>Player Name</label><input id="pName" placeholder="e.g. Rahul Kumar" />
+      <label>Role</label>
+      <select id="pRole"><option>All-Rounder</option><option>Batsman</option><option>Bowler</option><option>Wicket-Keeper</option></select>
+      <label>Photo (Auto-compressed)</label>
+      <input type="file" id="pPhoto" accept="image/*" onchange="compressPhoto(event)" />
+      <div id="pPhotoPreviewWrap" style="margin-bottom:10px;display:none;align-items:center;gap:10px;">
+        <img id="pPhotoPreview" class="avatar" />
+        <span style="font-size:11px;color:var(--muted);">Ready to save</span>
+      </div>
+      <div class="grid-2">
+        <div><label>Matches</label><input id="pMatches" type="number" value="0" /></div>
+        <div><label>Runs</label><input id="pRuns" type="number" value="0" /></div>
+        <div><label>Balls Faced</label><input id="pBalls" type="number" value="0" /></div>
+        <div><label>Wickets</label><input id="pWickets" type="number" value="0" /></div>
+        <div><label>4s</label><input id="pFours" type="number" value="0" /></div>
+        <div><label>6s</label><input id="pSixes" type="number" value="0" /></div>
+      </div>
+      <button class="btn btn-gold btn-block" onclick="savePlayer()">Save Player</button>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Banners (Admin Protected) -->
+  <div class="modal-bg" id="bannerModal">
+    <div class="modal">
+      <div class="card-title">Manage Update Banners <button class="btn btn-dark btn-sm" onclick="closeModal('bannerModal')">✕</button></div>
+      <label>Badge</label><input id="bBadge" placeholder="e.g. NEXT MATCH" />
+      <label>Title</label><input id="bTitle" placeholder="e.g. Sunday Morning Cricket Match" />
+      <label>Subtitle</label><input id="bSubtitle" placeholder="e.g. Damakunda Ground • 6:30 AM" />
+      <label>Color Theme</label>
+      <select id="bTheme">
+        <option value="linear-gradient(135deg,#0f3d2e,#047857)">Emerald Green</option>
+        <option value="linear-gradient(135deg,#7c2d12,#d97706)">Sunset Gold</option>
+        <option value="linear-gradient(135deg,#1e3a8a,#2563eb)">Royal Blue</option>
+        <option value="linear-gradient(135deg,#581c87,#9333ea)">Champion Purple</option>
+      </select>
+      <button class="btn btn-gold btn-block" style="margin-bottom:12px;" onclick="addBannerSlide()">+ Add Slide</button>
+      <div id="bannerManageList"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Admin PIN -->
+  <div class="modal-bg" id="pinModal">
+    <div class="modal">
+      <div class="card-title">🔐 Admin Login <button class="btn btn-dark btn-sm" onclick="closeModal('pinModal')">✕</button></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Enter Admin PIN (Default: <b>1234</b>) to add/edit players, fix wrong records, manage banners, or change settings.</p>
+      <input id="pinInput" type="password" placeholder="Enter PIN" />
+      <button class="btn btn-gold btn-block" onclick="verifyPin()">Unlock Admin</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    const FIREBASE_DB_URL = 'https://damakunda-cricket-club-default-rtdb.asia-southeast1.firebasedatabase.app';
-    const FIREBASE_ENDPOINT = `${FIREBASE_DB_URL}/dccData.json`;
+    const DB_URL = "https://damakunda-cricket-club-default-rtdb.asia-southeast1.firebasedatabase.app/dccData.json";
+    const STORAGE_KEY = "dcc_club_data_v3";
+    const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%2312382a'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%23f59e0b'/%3E%3Cpath d='M16 68 C16 50 64 50 64 68 Z' fill='%23f59e0b'/%3E%3C/svg%3E";
 
-    const STORAGE_KEYS = {
-      PLAYERS: 'dcc_players_v2',
-      MATCHES: 'dcc_matches_v2',
-      ACTIVE_MATCH: 'dcc_active_match_v2',
-      BANNERS: 'dcc_banners_v1'
+    const DEFAULT_DATA = {
+      settings: { adminPin: "1234" },
+      banners: [
+        { id: "b1", badge: "LIVE UPDATES", title: "Damakunda Cricket Club Official Record Book", subtitle: "Every match, Player ID, photo & lifetime stats saved online.", theme: "linear-gradient(135deg,#0f3d2e,#047857)" },
+        { id: "b2", badge: "NEXT MATCH", title: "Sunday Morning League — 6:30 AM", subtitle: "Use your Player ID (DCC001, DCC002...) to join fast!", theme: "linear-gradient(135deg,#7c2d12,#d97706)" },
+        { id: "b3", badge: "REGISTRATION", title: "New Village Players Welcome", subtitle: "Contact Admin to get your photo & official DCC Player ID.", theme: "linear-gradient(135deg,#1e3a8a,#2563eb)" }
+      ],
+      players: [
+        { id: "DCC001", name: "Nivas Rana", role: "All-Rounder", photo: DEFAULT_AVATAR, matches: 12, runs: 284, balls: 192, wickets: 14, fours: 26, sixes: 11 },
+        { id: "DCC002", name: "Rahul Kumar", role: "Batsman", photo: DEFAULT_AVATAR, matches: 10, runs: 312, balls: 205, wickets: 2, fours: 34, sixes: 15 },
+        { id: "DCC003", name: "Amit Verma", role: "Bowler", photo: DEFAULT_AVATAR, matches: 11, runs: 88, balls: 74, wickets: 19, fours: 7, sixes: 3 },
+        { id: "DCC004", name: "Sintu Rana", role: "All-Rounder", photo: DEFAULT_AVATAR, matches: 9, runs: 196, balls: 148, wickets: 8, fours: 18, sixes: 9 }
+      ],
+      matches: []
     };
 
-    let syncTimer = null;
-    let isPushingToFirebase = false;
-    let pendingPush = false;
-    let currentTabId = 'home';
-        theme: 'emerald'
-      },
-      {
-        id: 'B2',
-        badge: 'REGISTRATION',
-        title: 'New Player ID Registration Open!',
-        subtitle: 'Apna naam aur photo register karke unique Player ID (DCC007+) paayein.',
-        theme: 'amber'
-      },
-      {
-        id: 'B3',
-        badge: 'LEADERBOARD',
-        title: 'Orange & Purple Cap Race',
-        subtitle: 'Check live top run scorers and top wicket takers of Damakunda Cricket Club.',
-        theme: 'blue'
-      },
-      {
-        id: 'B4',
-        badge: 'UPDATE',
-        title: 'Full Digital Record Book',
-        subtitle: 'Har match ka ball-by-ball scorecard aur lifetime career stats hamesha safe.',
-        theme: 'purple'
-      }
-    ];
+    let state = loadLocal() || JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let isAdmin = false;
+    let pendingAdminCallback = null;
+    let tempPhoto = "";
+    let slideIdx = 0;
+    let slideTimer = null;
+    let setupTeamA = [];
+    let setupTeamB = [];
+    let liveMatch = null;
 
-    const BANNER_THEMES = {
-      emerald: {
-        bg: 'from-emerald-950 via-emerald-900/90 to-slate-950',
-        badge: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/40',
-        icon: 'fa-solid fa-tower-broadcast text-emerald-300'
-      },
-      amber: {
-        bg: 'from-amber-950 via-orange-900/80 to-slate-950',
-        badge: 'bg-amber-500/25 text-amber-200 border-amber-400/40',
-        icon: 'fa-solid fa-id-card text-amber-300'
-      },
-      blue: {
-        bg: 'from-sky-950 via-blue-900/85 to-slate-950',
-        badge: 'bg-sky-500/25 text-sky-200 border-sky-400/40',
-        icon: 'fa-solid fa-trophy text-sky-300'
-      },
-      purple: {
-        bg: 'from-purple-950 via-fuchsia-950/85 to-slate-950',
-        badge: 'bg-purple-500/25 text-purple-200 border-purple-400/40',
-        icon: 'fa-solid fa-bullhorn text-purple-300'
-      },
-      red: {
-        bg: 'from-red-950 via-rose-900/85 to-slate-950',
-        badge: 'bg-red-500/25 text-red-200 border-red-400/40',
-        icon: 'fa-solid fa-fire text-red-300'
-      }
-    };
-
-    // Crisp inline SVG avatar fallback with player initials
-    function createAvatarSVG(name, bgColor = '#059669') {
-      const initials = (name || 'P').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
-        <rect width="120" height="120" fill="${bgColor}"/>
-        <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="44" font-weight="800">${initials}</text>
-      </svg>`;
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    function loadLocal() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; }
+    }
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      setTimeout(() => el.style.display = "none", 2200);
+    }
+    function setSyncStatus(status, text) {
+      const dot = document.getElementById("syncDot");
+      dot.className = "dot " + status;
+      document.getElementById("syncTxt").textContent = text;
     }
 
-    // Pre-loaded 6 sample Damakunda village players
-    const DEMO_PLAYERS = [
-      { id: 'DCC001', name: 'Rahul Kumar', role: 'Batsman', jersey: '18', photo: createAvatarSVG('Rahul Kumar', '#059669'), stats: { matches: 14, runs: 412, balls: 290, fours: 40, sixes: 19, wickets: 2, ballsBowled: 18, runsConceded: 24 } },
-      { id: 'DCC002', name: 'Amit Yadav', role: 'All-rounder', jersey: '07', photo: createAvatarSVG('Amit Yadav', '#d97706'), stats: { matches: 13, runs: 268, balls: 204, fours: 24, sixes: 12, wickets: 16, ballsBowled: 150, runsConceded: 162 } },
-      { id: 'DCC003', name: 'Sandeep Singh', role: 'Bowler', jersey: '99', photo: createAvatarSVG('Sandeep Singh', '#7c3aed'), stats: { matches: 12, runs: 62, balls: 70, fours: 6, sixes: 1, wickets: 22, ballsBowled: 174, runsConceded: 145 } },
-      { id: 'DCC004', name: 'Vikash Verma', role: 'Wicket-Keeper', jersey: '45', photo: createAvatarSVG('Vikash Verma', '#0284c7'), stats: { matches: 11, runs: 235, balls: 180, fours: 21, sixes: 9, wickets: 0, ballsBowled: 0, runsConceded: 0 } },
-      { id: 'DCC005', name: 'Raju Mandal', role: 'All-rounder', jersey: '33', photo: createAvatarSVG('Raju Mandal', '#dc2626'), stats: { matches: 10, runs: 174, balls: 136, fours: 15, sixes: 7, wickets: 11, ballsBowled: 108, runsConceded: 118 } },
-      { id: 'DCC006', name: 'Deepak Sharma', role: 'Bowler', jersey: '11', photo: createAvatarSVG('Deepak Sharma', '#0d9488'), stats: { matches: 9, runs: 48, balls: 54, fours: 4, sixes: 1, wickets: 14, ballsBowled: 120, runsConceded: 110 } }
-    ];
-
-    let players = [];
-    let matchHistory = [];
-    let activeMatch = null;
-    let banners = [];
-    let currentBannerIndex = 0;
-    let bannerTimer = null;
-    let touchStartX = 0;
-    let draftTeamA = [];
-    let draftTeamB = [];
-    let uploadedPhotoBase64 = '';
-    let undoStack = [];
-
-    // Toast notification (replaces alert())
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-emerald-600 border-emerald-400/50 text-white',
-        error: 'bg-red-600 border-red-400/50 text-white',
-        info: 'bg-slate-800 border-slate-600 text-slate-100'
-      };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
-      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : type === 'info' ? 'fa-circle-info' : 'fa-circle-check'}"></i><span>${message}</span>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-8px)';
-        setTimeout(() => el.remove(), 300);
-      }, 2800);
-    }
-
-    // Custom Modal helpers
-    function openModal(html) {
-      document.getElementById('modal-content').innerHTML = html;
-      const overlay = document.getElementById('modal-overlay');
-      overlay.classList.remove('hidden');
-      overlay.classList.add('flex');
-    }
-    window.closeModal = function () {
-      const overlay = document.getElementById('modal-overlay');
-      overlay.classList.add('hidden');
-      overlay.classList.remove('flex');
-    };
-
-    // Load / Save state
-    function loadState() {
+    // Firebase Sync
+    async function pushToCloud() {
+      saveLocal();
+      setSyncStatus("syncing", "Syncing...");
       try {
-        const sp = localStorage.getItem(STORAGE_KEYS.PLAYERS);
-        players = sp ? JSON.parse(sp) : JSON.parse(JSON.stringify(DEMO_PLAYERS));
-        if (!sp) localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(players));
-
-        const sm = localStorage.getItem(STORAGE_KEYS.MATCHES);
-        matchHistory = sm ? JSON.parse(sm) : [];
-
-        const sa = localStorage.getItem(STORAGE_KEYS.ACTIVE_MATCH);
-        activeMatch = sa ? JSON.parse(sa) : null;
-
-        const sb = localStorage.getItem(STORAGE_KEYS.BANNERS);
-        banners = sb ? JSON.parse(sb) : JSON.parse(JSON.stringify(DEFAULT_BANNERS));
-        if (!sb) localStorage.setItem(STORAGE_KEYS.BANNERS, JSON.stringify(banners));
-      } catch (e) {
-        console.error('State load error:', e);
-        players = JSON.parse(JSON.stringify(DEMO_PLAYERS));
-        banners = JSON.parse(JSON.stringify(DEFAULT_BANNERS));
-      }
-    }
-
-    // ==================== FIREBASE REALTIME DATABASE REST SYNC ====================
-    function setSyncStatus(state, label) {
-      const badge = document.getElementById('sync-status-badge');
-      const dot = document.getElementById('sync-status-dot');
-      const text = document.getElementById('sync-status-text');
-      const icon = document.getElementById('sync-refresh-icon');
-      if (!badge || !dot || !text) return;
-
-      if (state === 'synced') {
-        badge.className = 'bg-emerald-950/80 border border-emerald-500/40 text-[10px] sm:text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-emerald-300';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        text.textContent = label || 'Live Synced';
-        if (icon) icon.classList.remove('fa-spin');
-      } else if (state === 'syncing') {
-        badge.className = 'bg-amber-950/80 border border-amber-500/40 text-[10px] sm:text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-amber-300';
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-        text.textContent = label || 'Syncing...';
-        if (icon) icon.classList.add('fa-spin');
-      } else {
-        badge.className = 'bg-red-950/80 border border-red-500/40 text-[10px] sm:text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-red-300';
-        dot.className = 'w-2 h-2 rounded-full bg-red-400';
-        text.textContent = label || 'Offline';
-        if (icon) icon.classList.remove('fa-spin');
-      }
-    }
-
-    async function pushToFirebase() {
-      if (isPushingToFirebase) {
-        pendingPush = true;
-        return;
-      }
-      isPushingToFirebase = true;
-      setSyncStatus('syncing', 'Saving...');
-      try {
-        const payload = {
-          players,
-          matchHistory,
-          activeMatch,
-          banners,
-          updatedAt: Date.now()
-        };
-        const res = await fetch(FIREBASE_ENDPOINT, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+        const res = await fetch(DB_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setSyncStatus('synced', 'Live Synced');
-      } catch (err) {
-        console.error('Firebase push error:', err);
-        setSyncStatus('offline', 'Offline');
-      } finally {
-        isPushingToFirebase = false;
-        if (pendingPush) {
-          pendingPush = false;
-          pushToFirebase();
+        if (!res.ok) throw new Error();
+        setSyncStatus("online", "Live Synced");
+      } catch {
+        setSyncStatus("offline", "Offline");
+      }
+    }
+
+    async function pullFromCloud(manual = false) {
+      try {
+        const res = await fetch(DB_URL + "?t=" + Date.now());
+        if (!res.ok) throw new Error();
+        const remote = await res.json();
+        if (remote && typeof remote === "object") {
+          state = {
+            settings: remote.settings || DEFAULT_DATA.settings,
+            banners: Array.isArray(remote.banners) && remote.banners.length ? remote.banners : DEFAULT_DATA.banners,
+            players: Array.isArray(remote.players) ? remote.players : [],
+            matches: Array.isArray(remote.matches) ? remote.matches : []
+          };
+          saveLocal();
+          renderAll();
+          setSyncStatus("online", "Live Synced");
+          if (manual) toast("Cloud data synced!");
+        } else {
+          await pushToCloud();
         }
+      } catch {
+        setSyncStatus("offline", "Offline");
       }
     }
 
-    async function pullFromFirebase(manual = false) {
-      if (isPushingToFirebase) return;
-      if (manual) setSyncStatus('syncing', 'Syncing...');
-      try {
-        const res = await fetch(FIREBASE_ENDPOINT, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-
-        if (data && typeof data === 'object') {
-          let changed = false;
-          if (Array.isArray(data.players) && JSON.stringify(data.players) !== JSON.stringify(players)) {
-            players = data.players;
-            localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(players));
-            changed = true;
-          }
-          if (Array.isArray(data.matchHistory) && JSON.stringify(data.matchHistory) !== JSON.stringify(matchHistory)) {
-            matchHistory = data.matchHistory;
-            localStorage.setItem(STORAGE_KEYS.MATCHES, JSON.stringify(matchHistory));
-            changed = true;
-          }
-          const incomingActive = data.activeMatch || null;
-          if (JSON.stringify(incomingActive) !== JSON.stringify(activeMatch)) {
-            activeMatch = incomingActive;
-            if (activeMatch) localStorage.setItem(STORAGE_KEYS.ACTIVE_MATCH, JSON.stringify(activeMatch));
-            else localStorage.removeItem(STORAGE_KEYS.ACTIVE_MATCH);
-            changed = true;
-          }
-          if (Array.isArray(data.banners) && data.banners.length > 0 && JSON.stringify(data.banners) !== JSON.stringify(banners)) {
-            banners = data.banners;
-            localStorage.setItem(STORAGE_KEYS.BANNERS, JSON.stringify(banners));
-            renderBanners();
-            changed = true;
-          }
-
-          if (changed) refreshActiveTabUI();
-        } else if (manual) {
-          // Database empty — push initial local data
-          await pushToFirebase();
-        }
-        setSyncStatus('synced', 'Live Synced');
-        if (manual) showToast('Synced with Firebase!');
-      } catch (err) {
-        console.error('Firebase pull error:', err);
-        setSyncStatus('offline', 'Offline');
-        if (manual) showToast('Offline — showing saved local data', 'error');
+    // Admin Auth
+    function toggleAdminAuth() {
+      if (isAdmin) {
+        isAdmin = false;
+        updateAdminUI();
+        renderAll();
+        toast("Admin Locked");
+      } else {
+        pendingAdminCallback = null;
+        document.getElementById("pinInput").value = "";
+        openModal("pinModal");
       }
     }
-
-    function refreshActiveTabUI() {
-      if (currentTabId === 'home') renderHome();
-      if (currentTabId === 'players') renderPlayers();
-      if (currentTabId === 'new-match') renderTeamBuilder();
-      if (currentTabId === 'live') renderLiveTab();
-      if (currentTabId === 'leaderboard') renderLeaderboard();
-      if (currentTabId === 'history') renderMatchHistory();
+    function requireAdmin(cb) {
+      if (isAdmin) return cb();
+      pendingAdminCallback = cb;
+      document.getElementById("pinInput").value = "";
+      openModal("pinModal");
     }
-
-    function saveBanners() {
-      try { localStorage.setItem(STORAGE_KEYS.BANNERS, JSON.stringify(banners)); }
-      catch (e) { console.error(e); }
-      pushToFirebase();
-    }
-    function savePlayers() {
-      try { localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(players)); }
-      catch (e) { showToast('Storage limit reached! Export backup or use smaller photos.', 'error'); }
-      pushToFirebase();
-    }
-    function saveMatches() {
-      try { localStorage.setItem(STORAGE_KEYS.MATCHES, JSON.stringify(matchHistory)); }
-      catch (e) { console.error(e); }
-      pushToFirebase();
-    }
-    function saveActiveMatch() {
-      try {
-        if (activeMatch) localStorage.setItem(STORAGE_KEYS.ACTIVE_MATCH, JSON.stringify(activeMatch));
-        else localStorage.removeItem(STORAGE_KEYS.ACTIVE_MATCH);
-      } catch (e) { console.error(e); }
-      pushToFirebase();
-    }
-    }
-    function saveBanners() {
-      try { localStorage.setItem(STORAGE_KEYS.BANNERS, JSON.stringify(banners)); }
-      catch (e) { console.error(e); }
-    }
-    function savePlayers() {
-      try { localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(players)); }
-      catch (e) { showToast('Storage limit reached! Export backup or use smaller photos.', 'error'); }
-    }
-    function saveMatches() {
-      try { localStorage.setItem(STORAGE_KEYS.MATCHES, JSON.stringify(matchHistory)); }
-      catch (e) { console.error(e); }
-    }
-    function saveActiveMatch() {
-      try {
-        if (activeMatch) localStorage.setItem(STORAGE_KEYS.ACTIVE_MATCH, JSON.stringify(activeMatch));
-        else localStorage.removeItem(STORAGE_KEYS.ACTIVE_MATCH);
-      } catch (e) { console.error(e); }
-    }
-
-    // ==================== AUTO-SLIDING UPDATES BANNER ====================
-    function renderBanners() {
-      const track = document.getElementById('banner-track');
-      const dots = document.getElementById('banner-dots');
-      if (!track || !dots) return;
-
-      if (!banners || banners.length === 0) {
-        banners = JSON.parse(JSON.stringify(DEFAULT_BANNERS));
-      }
-      if (currentBannerIndex >= banners.length) currentBannerIndex = 0;
-
-      track.innerHTML = banners.map(b => {
-        const t = BANNER_THEMES[b.theme] || BANNER_THEMES.emerald;
-        return `
-          <div class="w-full shrink-0 bg-gradient-to-r ${t.bg} px-4 sm:px-12 py-4 sm:py-5 min-h-[86px] flex items-center justify-between gap-4">
-            <div class="space-y-1 pr-14 sm:pr-0 max-w-3xl">
-              <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] font-black uppercase tracking-wider ${t.badge}">
-                  <i class="${t.icon} text-[9px]"></i> ${escapeHtml(b.badge || 'UPDATE')}
-                </span>
-              </div>
-              <h3 class="text-sm sm:text-lg font-black text-white leading-snug">${escapeHtml(b.title)}</h3>
-              <p class="text-[11px] sm:text-xs text-slate-200/90 leading-relaxed line-clamp-2">${escapeHtml(b.subtitle || '')}</p>
-            </div>
-            <div class="hidden sm:flex items-center justify-center w-12 h-12 rounded-2xl bg-white/10 border border-white/15 shrink-0">
-              <i class="${t.icon} text-xl"></i>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      dots.innerHTML = banners.map((_, i) => `
-        <button onclick="goToBanner(${i})" aria-label="Slide ${i + 1}"
-          class="h-1.5 rounded-full transition-all ${i === currentBannerIndex ? 'w-5 bg-emerald-400' : 'w-1.5 bg-white/40 hover:bg-white/70'}"></button>
-      `).join('');
-
-      track.style.transform = `translateX(-${currentBannerIndex * 100}%)`;
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    window.goToBanner = function (idx) {
-      if (!banners.length) return;
-      currentBannerIndex = (idx + banners.length) % banners.length;
-      renderBanners();
-      restartBannerAutoSlide();
-    };
-
-    function nextBanner() { goToBanner(currentBannerIndex + 1); }
-    function prevBanner() { goToBanner(currentBannerIndex - 1); }
-
-    function restartBannerAutoSlide() {
-      if (bannerTimer) clearInterval(bannerTimer);
-      if (banners.length > 1) {
-        bannerTimer = setInterval(() => {
-          currentBannerIndex = (currentBannerIndex + 1) % banners.length;
-          const track = document.getElementById('banner-track');
-          const dots = document.getElementById('banner-dots');
-          if (track && dots) {
-            track.style.transform = `translateX(-${currentBannerIndex * 100}%)`;
-            dots.innerHTML = banners.map((_, i) => `
-              <button onclick="goToBanner(${i})" aria-label="Slide ${i + 1}"
-                class="h-1.5 rounded-full transition-all ${i === currentBannerIndex ? 'w-5 bg-emerald-400' : 'w-1.5 bg-white/40 hover:bg-white/70'}"></button>
-            `).join('');
-          }
-        }, 4000);
+    function verifyPin() {
+      const entered = document.getElementById("pinInput").value.trim();
+      const real = (state.settings && state.settings.adminPin) || "1234";
+      if (entered === real) {
+        isAdmin = true;
+        closeModal("pinModal");
+        updateAdminUI();
+        renderAll();
+        toast("Admin Unlocked!");
+        if (pendingAdminCallback) { const cb = pendingAdminCallback; pendingAdminCallback = null; cb(); }
+      } else {
+        alert("Wrong Admin PIN!");
       }
     }
-
-    window.openBannerManager = function () {
-      const listHtml = banners.map((b, idx) => `
-        <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-xl p-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">${escapeHtml(b.badge)}</span>
-              <span class="text-[10px] text-slate-500 capitalize">${escapeHtml(b.theme)}</span>
-            </div>
-            <div class="text-xs font-bold text-white truncate mt-1">${escapeHtml(b.title)}</div>
-            <div class="text-[11px] text-slate-400 truncate">${escapeHtml(b.subtitle)}</div>
-          </div>
-          <button onclick="deleteBannerSlide(${idx})" title="Delete Slide"
-            class="text-slate-400 hover:text-red-400 p-2 rounded-lg hover:bg-slate-800 transition shrink-0">
-            <i class="fa-solid fa-trash text-xs"></i>
-          </button>
-        </div>
-      `).join('');
-
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-black text-white flex items-center gap-2">
-              <i class="fa-solid fa-bullhorn text-amber-400"></i> Manage Update Banners
-            </h3>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
-          </div>
-
-          <form onsubmit="addBannerSlide(event)" class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-3">
-            <div class="text-xs font-bold text-emerald-400">+ Add New Update Slide</div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[10px] text-slate-400 font-semibold mb-1">Badge</label>
-                <input id="bm-badge" type="text" required value="UPDATE" placeholder="LIVE / MATCH / NEWS"
-                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-[10px] text-slate-400 font-semibold mb-1">Theme Color</label>
-                <select id="bm-theme" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
-                  <option value="emerald">Emerald Green</option>
-                  <option value="amber">Amber Gold</option>
-                  <option value="blue">Sky Blue</option>
-                  <option value="purple">Royal Purple</option>
-                  <option value="red">Match Red</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="block text-[10px] text-slate-400 font-semibold mb-1">Title *</label>
-              <input id="bm-title" type="text" required placeholder="e.g., Next Match on Sunday 7 AM"
-                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-[10px] text-slate-400 font-semibold mb-1">Subtitle / Details</label>
-              <input id="bm-subtitle" type="text" placeholder="e.g., Damakunda XI vs Sonaraithari Stars"
-                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500" />
-            </div>
-            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2.5 rounded-lg transition active:scale-95">
-              Save Update Slide
-            </button>
-          </form>
-
-          <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
-            <div class="text-[11px] font-bold text-slate-400 uppercase">Current Slides (${banners.length})</div>
-            ${listHtml}
-          </div>
-        </div>
-      `);
-    };
-
-    window.addBannerSlide = function (e) {
-      e.preventDefault();
-      const badge = document.getElementById('bm-badge').value.trim() || 'UPDATE';
-      const theme = document.getElementById('bm-theme').value;
-      const title = document.getElementById('bm-title').value.trim();
-      const subtitle = document.getElementById('bm-subtitle').value.trim();
-      if (!title) return;
-
-      banners.unshift({ id: 'B' + Date.now(), badge, theme, title, subtitle });
-      currentBannerIndex = 0;
-      saveBanners();
-      renderBanners();
-      restartBannerAutoSlide();
-      showToast('New update banner added!');
-      openBannerManager();
-    };
-
-    window.deleteBannerSlide = function (idx) {
-      if (banners.length <= 1) return showToast('At least 1 banner slide is required!', 'error');
-      banners.splice(idx, 1);
-      if (currentBannerIndex >= banners.length) currentBannerIndex = 0;
-      saveBanners();
-      renderBanners();
-      restartBannerAutoSlide();
-      showToast('Banner slide deleted!', 'info');
-      openBannerManager();
-    };
-
-    // Auto Player ID Generator: DCC001, DCC002, ...
-    function generateNextPlayerId() {
-      let maxNum = 0;
-      players.forEach(p => {
-        const m = String(p.id).match(/^DCC(\d+)$/i);
-        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+    function updateAdminUI() {
+      const btn = document.getElementById("adminToggleBtn");
+      btn.className = "badge-btn admin-btn " + (isAdmin ? "unlocked" : "locked");
+      btn.textContent = isAdmin ? "🔓 Admin ON" : "🔒 Admin";
+    }
+    function changeAdminPin() {
+      requireAdmin(() => {
+        const np = document.getElementById("newAdminPin").value.trim();
+        if (np.length < 4) return alert("PIN kam se kam 4 digit ka rakhein.");
+        state.settings.adminPin = np;
+        document.getElementById("newAdminPin").value = "";
+        pushToCloud();
+        toast("Admin PIN updated!");
       });
-      return 'DCC' + String(maxNum + 1).padStart(3, '0');
-    }
-    function getPlayerById(id) {
-      return id ? (players.find(p => p.id.toUpperCase() === id.toUpperCase()) || null) : null;
-    }
-    function formatOvers(balls) {
-      return `${Math.floor(balls / 6)}.${balls % 6}`;
-    }
-    function calcStrikeRate(runs, balls) {
-      return !balls ? '0.0' : ((runs / balls) * 100).toFixed(1);
     }
 
-    // Compress uploaded image via Canvas to lightweight base64 (~20-25KB)
-    function compressImage(file, cb) {
+    // Navigation & Modals
+    function switchTab(id) {
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+    }
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    // Banner Carousel
+    function renderBanners() {
+      const track = document.getElementById("bannerTrack");
+      const dots = document.getElementById("bannerDots");
+      const list = state.banners || [];
+      if (slideIdx >= list.length) slideIdx = 0;
+      track.innerHTML = list.map(b => `
+        <div class="banner-slide" style="background:${b.theme || 'linear-gradient(135deg,#0f3d2e,#047857)'}">
+          <span class="banner-badge">${b.badge || "UPDATE"}</span>
+          <h2>${b.title}</h2>
+          <p>${b.subtitle || ""}</p>
+        </div>
+      `).join("");
+      dots.innerHTML = list.map((_, i) => `<button class="banner-dot ${i === slideIdx ? 'active' : ''}" onclick="goSlide(${i})"></button>`).join("");
+      track.style.transform = `translateX(-${slideIdx * 100}%)`;
+      clearInterval(slideTimer);
+      if (list.length > 1) slideTimer = setInterval(() => moveSlide(1), 4000);
+    }
+    function moveSlide(dir) {
+      const len = (state.banners || []).length;
+      if (!len) return;
+      slideIdx = (slideIdx + dir + len) % len;
+      document.getElementById("bannerTrack").style.transform = `translateX(-${slideIdx * 100}%)`;
+      document.querySelectorAll(".banner-dot").forEach((d, i) => d.classList.toggle("active", i === slideIdx));
+    }
+    function goSlide(i) { slideIdx = i; moveSlide(0); }
+    function openBannerModal() {
+      requireAdmin(() => { renderBannerManageList(); openModal("bannerModal"); });
+    }
+    function renderBannerManageList() {
+      document.getElementById("bannerManageList").innerHTML = (state.banners || []).map((b, i) => `
+        <div class="item-row">
+          <div class="item-info"><h4>${b.title}</h4><p>${b.badge} • ${b.subtitle}</p></div>
+          <button class="btn btn-red btn-sm" onclick="deleteBanner(${i})">🗑️</button>
+        </div>
+      `).join("");
+    }
+    function addBannerSlide() {
+      const title = document.getElementById("bTitle").value.trim();
+      if (!title) return alert("Title daalein");
+      state.banners.push({
+        id: "b" + Date.now(),
+        badge: document.getElementById("bBadge").value.trim() || "UPDATE",
+        title,
+        subtitle: document.getElementById("bSubtitle").value.trim(),
+        theme: document.getElementById("bTheme").value
+      });
+      document.getElementById("bBadge").value = "";
+      document.getElementById("bTitle").value = "";
+      document.getElementById("bSubtitle").value = "";
+      renderBanners(); renderBannerManageList(); pushToCloud(); toast("Banner added!");
+    }
+    function deleteBanner(i) {
+      if (state.banners.length <= 1) return alert("Kam se kam 1 banner zaroori hai.");
+      state.banners.splice(i, 1);
+      renderBanners(); renderBannerManageList(); pushToCloud(); toast("Banner deleted!");
+    }
+
+    // Players
+    function generateNextId() {
+      let max = 0;
+      state.players.forEach(p => {
+        const m = /^DCC(\d+)$/.exec(p.id);
+        if (m) max = Math.max(max, parseInt(m[1], 10));
+      });
+      return "DCC" + String(max + 1).padStart(3, "0");
+    }
+    function compressPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const size = 150;
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d');
-          const minSide = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
-          cb(canvas.toDataURL('image/jpeg', 0.68));
+          const c = document.createElement("canvas");
+          const size = 140;
+          c.width = size; c.height = size;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, size, size);
+          tempPhoto = c.toDataURL("image/jpeg", 0.65);
+          document.getElementById("pPhotoPreview").src = tempPhoto;
+          document.getElementById("pPhotoPreviewWrap").style.display = "flex";
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
-
-    // Switch Tabs
-    window.switchTab = function (tabId) {
-      currentTabId = tabId;
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      const target = document.getElementById(`tab-${tabId}`);
-      if (target) target.classList.remove('hidden');
-
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        if (btn.dataset.tab === tabId) {
-          btn.classList.add('nav-active');
-          btn.classList.remove('bg-slate-900', 'text-slate-300');
+    function openPlayerModal(playerId = null) {
+      requireAdmin(() => {
+        tempPhoto = "";
+        document.getElementById("pPhotoPreviewWrap").style.display = "none";
+        document.getElementById("editPlayerId").value = playerId || "";
+        if (playerId) {
+          const p = state.players.find(x => x.id === playerId);
+          document.getElementById("playerModalTitle").textContent = "Edit Player (" + p.id + ")";
+          document.getElementById("pName").value = p.name;
+          document.getElementById("pRole").value = p.role;
+          document.getElementById("pMatches").value = p.matches || 0;
+          document.getElementById("pRuns").value = p.runs || 0;
+          document.getElementById("pBalls").value = p.balls || 0;
+          document.getElementById("pWickets").value = p.wickets || 0;
+          document.getElementById("pFours").value = p.fours || 0;
+          document.getElementById("pSixes").value = p.sixes || 0;
         } else {
-          btn.classList.remove('nav-active');
-          btn.classList.add('bg-slate-900', 'text-slate-300');
+          document.getElementById("playerModalTitle").textContent = "Add Player (" + generateNextId() + ")";
+          ["pName"].forEach(id => document.getElementById(id).value = "");
+          ["pMatches","pRuns","pBalls","pWickets","pFours","pSixes"].forEach(id => document.getElementById(id).value = 0);
         }
+        openModal("playerModal");
       });
-
-      document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
-        btn.classList.toggle('text-emerald-400', btn.dataset.tab === tabId);
-        btn.classList.toggle('text-slate-400', btn.dataset.tab !== tabId);
-      });
-
-      if (tabId === 'home') renderHome();
-      if (tabId === 'players') renderPlayers();
-      if (tabId === 'new-match') renderTeamBuilder();
-      if (tabId === 'live') renderLiveTab();
-      if (tabId === 'leaderboard') renderLeaderboard();
-      if (tabId === 'history') renderMatchHistory();
-    };
-
-    // ==================== RENDER HOME ====================
-    function renderHome() {
-      const totalRuns = players.reduce((s, p) => s + (p.stats?.runs || 0), 0);
-      const totalWkts = players.reduce((s, p) => s + (p.stats?.wickets || 0), 0);
-      document.getElementById('stat-total-matches').textContent = matchHistory.length;
-      document.getElementById('stat-total-players').textContent = players.length;
-      document.getElementById('stat-total-runs').textContent = totalRuns;
-      document.getElementById('stat-total-wickets').textContent = totalWkts;
-      document.getElementById('home-next-id').textContent = generateNextPlayerId();
-
-      const liveBanner = document.getElementById('home-live-banner');
-      if (activeMatch) {
-        liveBanner.classList.remove('hidden');
-        const bt = activeMatch.currentInnings === 1 ? activeMatch.teamA : activeMatch.teamB;
-        document.getElementById('home-live-summary').textContent =
-          `${activeMatch.teamA.name} vs ${activeMatch.teamB.name} • ${bt.name} ${bt.runs}/${bt.wickets} (${formatOvers(bt.balls)})`;
-      } else {
-        liveBanner.classList.add('hidden');
-      }
-
-      const latestEl = document.getElementById('home-latest-match');
-      if (matchHistory.length === 0) {
-        latestEl.innerHTML = `<div class="text-xs sm:text-sm text-slate-400 py-4 text-center">No completed matches yet. Start your first match to see results here!</div>`;
-      } else {
-        const m = matchHistory[0];
-        latestEl.innerHTML = `
-          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="text-[11px] font-semibold text-slate-400">${m.title || 'Club Match'} • ${m.date} • ${m.totalOvers} Overs</div>
-              <div class="text-sm sm:text-base font-black text-white">
-                ${m.teamA.name} <span class="text-emerald-400">${m.teamA.runs}/${m.teamA.wickets}</span>
-                <span class="text-slate-500 text-xs">(${m.teamA.overs})</span>
-                <span class="text-slate-500 mx-1 text-xs">vs</span>
-                ${m.teamB.name} <span class="text-amber-400">${m.teamB.runs}/${m.teamB.wickets}</span>
-                <span class="text-slate-500 text-xs">(${m.teamB.overs})</span>
-              </div>
-              <div class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-trophy mr-1"></i>${m.winner}</div>
-            </div>
-            <button onclick="openMatchSummary(0)" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-xs font-bold px-4 py-2 rounded-xl shrink-0">Scorecard</button>
-          </div>
-        `;
-      }
     }
-
-    // ==================== RENDER PLAYERS ====================
+    function savePlayer() {
+      const name = document.getElementById("pName").value.trim();
+      if (!name) return alert("Player ka naam daalein");
+      const eid = document.getElementById("editPlayerId").value;
+      const obj = {
+        id: eid || generateNextId(),
+        name,
+        role: document.getElementById("pRole").value,
+        matches: +document.getElementById("pMatches").value || 0,
+        runs: +document.getElementById("pRuns").value || 0,
+        balls: +document.getElementById("pBalls").value || 0,
+        wickets: +document.getElementById("pWickets").value || 0,
+        fours: +document.getElementById("pFours").value || 0,
+        sixes: +document.getElementById("pSixes").value || 0
+      };
+      if (eid) {
+        const idx = state.players.findIndex(x => x.id === eid);
+        obj.photo = tempPhoto || state.players[idx].photo || DEFAULT_AVATAR;
+        state.players[idx] = obj;
+      } else {
+        obj.photo = tempPhoto || DEFAULT_AVATAR;
+        state.players.push(obj);
+      }
+      closeModal("playerModal");
+      renderAll(); pushToCloud(); toast("Player saved!");
+    }
+    function deletePlayer(id) {
+      requireAdmin(() => {
+        if (!confirm("Delete player " + id + "?")) return;
+        state.players = state.players.filter(p => p.id !== id);
+        renderAll(); pushToCloud(); toast("Player deleted");
+      });
+    }
     function renderPlayers() {
-      document.getElementById('preview-next-id').textContent = generateNextPlayerId();
-      const q = (document.getElementById('player-search').value || '').trim().toLowerCase();
-      const filtered = players.filter(p => p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q));
-      document.getElementById('players-count-label').textContent = filtered.length;
-
-      const grid = document.getElementById('players-grid');
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">No players found.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(p => {
-        const s = p.stats || { matches: 0, runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, ballsBowled: 0, runsConceded: 0 };
-        return `
-          <div class="glass-card rounded-2xl p-4 hover:border-emerald-500/40 transition flex flex-col gap-3">
-            <div class="flex items-center gap-3.5">
-              <img src="${p.photo || createAvatarSVG(p.name)}" alt="${p.name}"
-                class="w-16 h-16 rounded-full object-cover border-2 border-emerald-500/60 bg-slate-800 shrink-0 shadow-md" />
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[11px] font-black">${p.id}</span>
-                  ${p.jersey ? `<span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">#${p.jersey}</span>` : ''}
-                </div>
-                <h4 class="text-base font-extrabold text-white truncate mt-1">${p.name}</h4>
-                <div class="text-[11px] text-slate-400 font-medium">${p.role}</div>
-              </div>
-            </div>
-            <div class="grid grid-cols-6 gap-1 pt-2.5 border-t border-slate-800 text-center">
-              <div><div class="text-[9px] text-slate-400 uppercase">M</div><div class="text-xs font-bold text-white">${s.matches}</div></div>
-              <div><div class="text-[9px] text-slate-400 uppercase">Runs</div><div class="text-xs font-black text-emerald-400">${s.runs}</div></div>
-              <div><div class="text-[9px] text-slate-400 uppercase">Balls</div><div class="text-xs font-bold text-slate-200">${s.balls}</div></div>
-              <div><div class="text-[9px] text-slate-400 uppercase">SR</div><div class="text-xs font-bold text-amber-400">${calcStrikeRate(s.runs, s.balls)}</div></div>
-              <div><div class="text-[9px] text-slate-400 uppercase">4s/6s</div><div class="text-xs font-bold text-blue-300">${s.fours || 0}/${s.sixes || 0}</div></div>
-              <div><div class="text-[9px] text-slate-400 uppercase">Wkts</div><div class="text-xs font-black text-purple-400">${s.wickets}</div></div>
-            </div>
-            <div class="text-[10px] text-slate-500 text-right">
-              Bowling: ${formatOvers(s.ballsBowled || 0)} ov • ${s.runsConceded || 0} runs
+      const q = (document.getElementById("playerSearch").value || "").toLowerCase();
+      const filtered = state.players.filter(p => p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q));
+      const el = document.getElementById("playersList");
+      if (!filtered.length) { el.innerHTML = `<div class="empty">No players found.</div>`; return; }
+      el.innerHTML = filtered.map(p => `
+        <div class="item-row">
+          <div class="item-left">
+            <img src="${p.photo || DEFAULT_AVATAR}" class="avatar" />
+            <div class="item-info">
+              <h4>${p.name} <span class="id-chip">${p.id}</span></h4>
+              <p>${p.role} • M: ${p.matches||0} | R: ${p.runs||0} (${p.balls||0}b) | W: ${p.wickets||0}</p>
             </div>
           </div>
-        `;
-      }).join('');
+          ${isAdmin ? `<div style="display:flex;gap:5px;">
+            <button class="btn btn-blue btn-sm" onclick="openPlayerModal('${p.id}')">✏️</button>
+            <button class="btn btn-red btn-sm" onclick="deletePlayer('${p.id}')">🗑️</button>
+          </div>` : ""}
+        </div>
+      `).join("");
     }
 
-    // ==================== TEAM BUILDER ====================
-    function renderTeamBuilder() {
-      const opts = players.map(p => `<option value="${p.id}">${p.id} - ${p.name} (${p.role})</option>`).join('');
-      document.getElementById('team-a-dropdown').innerHTML = opts;
-      document.getElementById('team-b-dropdown').innerHTML = opts;
-      renderTeamList('A', draftTeamA);
-      renderTeamList('B', draftTeamB);
+    // Live Match Setup & Scoring (No PIN needed)
+    function quickAddTeamPlayer(team) {
+      const input = document.getElementById(team === "A" ? "idInputA" : "idInputB");
+      const pid = input.value.trim().toUpperCase();
+      const player = state.players.find(p => p.id === pid);
+      if (!player) return alert("Player ID '" + pid + "' nahi mila!");
+      const arr = team === "A" ? setupTeamA : setupTeamB;
+      if (!arr.includes(pid)) arr.push(pid);
+      input.value = "";
+      renderSetupTeams();
     }
-    function renderTeamList(teamKey, ids) {
-      const list = document.getElementById(`team-${teamKey.toLowerCase()}-list`);
-      document.getElementById(`team-${teamKey.toLowerCase()}-count`).textContent = `${ids.length} Players`;
-      if (ids.length === 0) {
-        list.innerHTML = `<div class="text-xs text-slate-500 text-center py-4">Add players by typing Player ID (e.g. DCC001).</div>`;
-        return;
-      }
-      list.innerHTML = ids.map(id => {
-        const p = getPlayerById(id);
-        if (!p) return '';
-        return `
-          <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <img src="${p.photo || createAvatarSVG(p.name)}" class="w-8 h-8 rounded-full object-cover shrink-0" />
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-white truncate">${p.name}</div>
-                <div class="text-[10px] text-emerald-400 font-semibold">${p.id} • ${p.role}</div>
-              </div>
-            </div>
-            <button onclick="removePlayerFromTeam('${teamKey}','${p.id}')" class="text-slate-500 hover:text-red-400 p-1"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-        `;
-      }).join('');
+    function renderSetupTeams() {
+      const draw = (arr, t) => arr.map(id => {
+        const p = state.players.find(x => x.id === id);
+        return `<span class="badge-btn" style="margin:2px;">${p ? p.name : id} (${id})</span>`;
+      }).join("") || `<span style="font-size:11px;color:var(--muted);">No players added yet</span>`;
+      document.getElementById("teamAList").innerHTML = draw(setupTeamA, "A");
+      document.getElementById("teamBList").innerHTML = draw(setupTeamB, "B");
     }
-    function addPlayerToTeam(teamKey, id) {
-      const p = getPlayerById(id);
-      if (!p) return showToast(`Player ID "${id}" not found!`, 'error');
-      if (draftTeamA.includes(p.id) || draftTeamB.includes(p.id)) return showToast(`${p.name} (${p.id}) already added!`, 'info');
-      if (teamKey === 'A') draftTeamA.push(p.id);
-      else draftTeamB.push(p.id);
-      showToast(`${p.name} (${p.id}) added to Team ${teamKey}!`);
-      renderTeamBuilder();
-    }
-    window.addPlayerToTeamById = function (teamKey) {
-      const inp = document.getElementById(`team-${teamKey.toLowerCase()}-id-input`);
-      const id = inp.value.trim().toUpperCase();
-      if (!id) return;
-      addPlayerToTeam(teamKey, id);
-      inp.value = '';
-    };
-    window.addPlayerToTeamFromDropdown = function (teamKey) {
-      const sel = document.getElementById(`team-${teamKey.toLowerCase()}-dropdown`);
-      if (sel.value) addPlayerToTeam(teamKey, sel.value);
-    };
-    window.removePlayerFromTeam = function (teamKey, id) {
-      if (teamKey === 'A') draftTeamA = draftTeamA.filter(x => x !== id);
-      else draftTeamB = draftTeamB.filter(x => x !== id);
-      renderTeamBuilder();
-    };
+    function startLiveMatch() {
+      const tA = document.getElementById("teamAName").value.trim() || "Team A";
+      const tB = document.getElementById("teamBName").value.trim() || "Team B";
+      const overs = parseInt(document.getElementById("matchOvers").value, 10) || 6;
+      const batFirst = document.getElementById("battingFirst").value;
+      const allIds = state.players.map(p => p.id);
+      const playersA = setupTeamA.length ? [...setupTeamA] : allIds;
+      const playersB = setupTeamB.length ? [...setupTeamB] : allIds;
 
-    function startMatch() {
-      const title = document.getElementById('setup-match-title').value.trim() || 'Village Match';
-      const teamAName = document.getElementById('setup-team-a-name').value.trim() || 'Team A';
-      const teamBName = document.getElementById('setup-team-b-name').value.trim() || 'Team B';
-      const totalOvers = parseInt(document.getElementById('setup-overs').value, 10) || 6;
-
-      if (draftTeamA.length < 2 || draftTeamB.length < 1) {
-        return showToast('Add at least 2 players in Team A and 1 in Team B!', 'error');
-      }
-
-      const init = () => ({ runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, ballsBowled: 0, runsConceded: 0 });
-      const playerStats = {};
-      [...draftTeamA, ...draftTeamB].forEach(id => playerStats[id] = init());
-
-      activeMatch = {
-        id: 'M' + Date.now(),
-        title,
-        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-        totalOvers,
-        currentInnings: 1,
-        teamA: { name: teamAName, players: [...draftTeamA], runs: 0, wickets: 0, balls: 0 },
-        teamB: { name: teamBName, players: [...draftTeamB], runs: 0, wickets: 0, balls: 0 },
-        strikerId: draftTeamA[0],
-        nonStrikerId: draftTeamA[1],
-        bowlerId: draftTeamB[0],
-        currentOverBalls: [],
-        playerStats
+      liveMatch = {
+        date: new Date().toLocaleDateString("en-IN"),
+        teamA: tA, teamB: tB, overs,
+        playersA, playersB,
+        inning: 1,
+        batting: batFirst,
+        target: null,
+        inn1: { runs: 0, wickets: 0, balls: 0, log: [] },
+        inn2: { runs: 0, wickets: 0, balls: 0, log: [] },
+        batStats: {}, bowlStats: {}
       };
-      undoStack = [];
-      saveActiveMatch();
-      showToast('Match Started! Live scoring ready.');
-      switchTab('live');
+      document.getElementById("matchSetupCard").style.display = "none";
+      document.getElementById("liveScoringCard").style.display = "block";
+      populateLiveSelectors();
+      renderLiveScoreboard();
     }
-
-    // ==================== LIVE SCORING ====================
-    function renderLiveTab() {
-      const noBox = document.getElementById('no-match-box');
-      const liveBox = document.getElementById('live-match-box');
-      if (!activeMatch) {
-        noBox.classList.remove('hidden');
-        liveBox.classList.add('hidden');
-        return;
-      }
-      noBox.classList.add('hidden');
-      liveBox.classList.remove('hidden');
-
-      const bt = activeMatch.currentInnings === 1 ? activeMatch.teamA : activeMatch.teamB;
-      const bwTeam = activeMatch.currentInnings === 1 ? activeMatch.teamB : activeMatch.teamA;
-
-      document.getElementById('live-match-meta').textContent = `${activeMatch.title} • Innings ${activeMatch.currentInnings}`;
-      document.getElementById('live-batting-team').textContent = bt.name;
-      document.getElementById('live-score').textContent = `${bt.runs}/${bt.wickets}`;
-      document.getElementById('live-overs').textContent = `(${formatOvers(bt.balls)} / ${activeMatch.totalOvers})`;
-
-      const crr = bt.balls > 0 ? ((bt.runs / bt.balls) * 6).toFixed(2) : '0.00';
-      document.getElementById('live-crr').textContent = `CRR: ${crr}`;
-
-      const targetInfo = document.getElementById('live-target-info');
-      if (activeMatch.currentInnings === 2) {
-        const target = activeMatch.teamA.runs + 1;
-        const need = Math.max(0, target - activeMatch.teamB.runs);
-        const remBalls = Math.max(0, activeMatch.totalOvers * 6 - activeMatch.teamB.balls);
-        const rrr = remBalls > 0 ? ((need / remBalls) * 6).toFixed(2) : '0.00';
-        targetInfo.textContent = `• Target: ${target} • Need ${need} off ${remBalls}b (RRR: ${rrr})`;
-        targetInfo.classList.remove('hidden');
-      } else {
-        targetInfo.classList.add('hidden');
-      }
-
-      // Current over pills
-      const ovEl = document.getElementById('current-over-balls');
-      if (activeMatch.currentOverBalls.length === 0) {
-        ovEl.innerHTML = `<span class="text-xs text-slate-500">New over</span>`;
-      } else {
-        ovEl.innerHTML = activeMatch.currentOverBalls.map(b => {
-          let cls = 'bg-slate-800 text-white border-slate-600';
-          if (b === '4') cls = 'bg-blue-600 border-blue-400 text-white';
-          else if (b === '6') cls = 'bg-emerald-600 border-emerald-400 text-white';
-          else if (b === 'W') cls = 'bg-red-600 border-red-400 text-white';
-          else if (b === 'WD' || b === 'NB') cls = 'bg-amber-600 border-amber-400 text-white';
-          return `<span class="w-8 h-8 rounded-full border flex items-center justify-center text-[11px] font-black shrink-0 ${cls}">${b}</span>`;
-        }).join('');
-      }
-
-      const batOpts = bt.players.map(id => {
-        const p = getPlayerById(id);
-        return p ? `<option value="${id}">${p.id} - ${p.name}</option>` : '';
-      }).join('');
-      const bowlOpts = bwTeam.players.map(id => {
-        const p = getPlayerById(id);
-        return p ? `<option value="${id}">${p.id} - ${p.name}</option>` : '';
-      }).join('');
-
-      const s1 = document.getElementById('select-striker');
-      const s2 = document.getElementById('select-nonstriker');
-      const sb = document.getElementById('select-bowler');
-      s1.innerHTML = batOpts; s2.innerHTML = batOpts; sb.innerHTML = bowlOpts;
-      s1.value = activeMatch.strikerId; s2.value = activeMatch.nonStrikerId; sb.value = activeMatch.bowlerId;
-
-      const stP = getPlayerById(activeMatch.strikerId);
-      const stS = activeMatch.playerStats[activeMatch.strikerId] || { runs: 0, balls: 0, fours: 0, sixes: 0 };
-      if (stP) document.getElementById('striker-photo').src = stP.photo || createAvatarSVG(stP.name);
-      document.getElementById('striker-stat-badge').textContent = `${stS.runs} (${stS.balls})`;
-      document.getElementById('striker-extra').textContent = `4s: ${stS.fours} • 6s: ${stS.sixes} • SR: ${calcStrikeRate(stS.runs, stS.balls)}`;
-
-      const nsP = getPlayerById(activeMatch.nonStrikerId);
-      const nsS = activeMatch.playerStats[activeMatch.nonStrikerId] || { runs: 0, balls: 0, fours: 0, sixes: 0 };
-      if (nsP) document.getElementById('nonstriker-photo').src = nsP.photo || createAvatarSVG(nsP.name);
-      document.getElementById('nonstriker-stat-badge').textContent = `${nsS.runs} (${nsS.balls})`;
-      document.getElementById('nonstriker-extra').textContent = `4s: ${nsS.fours} • 6s: ${nsS.sixes} • SR: ${calcStrikeRate(nsS.runs, nsS.balls)}`;
-
-      const bwP = getPlayerById(activeMatch.bowlerId);
-      const bwS = activeMatch.playerStats[activeMatch.bowlerId] || { runsConceded: 0, wickets: 0, ballsBowled: 0 };
-      if (bwP) document.getElementById('bowler-photo').src = bwP.photo || createAvatarSVG(bwP.name);
-      document.getElementById('bowler-stat-badge').textContent = `${bwS.wickets}-${bwS.runsConceded} (${formatOvers(bwS.ballsBowled)})`;
-      document.getElementById('bowler-extra').textContent = `Runs: ${bwS.runsConceded} • Wickets: ${bwS.wickets}`;
+    function populateLiveSelectors() {
+      const batArr = liveMatch.batting === "A" ? liveMatch.playersA : liveMatch.playersB;
+      const bowlArr = liveMatch.batting === "A" ? liveMatch.playersB : liveMatch.playersA;
+      const opts = ids => ids.map(id => {
+        const p = state.players.find(x => x.id === id);
+        return `<option value="${id}">${p ? p.name : id} (${id})</option>`;
+      }).join("");
+      document.getElementById("strikerSelect").innerHTML = opts(batArr);
+      document.getElementById("bowlerSelect").innerHTML = opts(bowlArr);
     }
+    function currentInn() { return liveMatch.inning === 1 ? liveMatch.inn1 : liveMatch.inn2; }
+    function scoreBall(val) {
+      const inn = currentInn();
+      const sId = document.getElementById("strikerSelect").value;
+      const bId = document.getElementById("bowlerSelect").value;
+      if (!liveMatch.batStats[sId]) liveMatch.batStats[sId] = { runs: 0, balls: 0, fours: 0, sixes: 0 };
+      if (!liveMatch.bowlStats[bId]) liveMatch.bowlStats[bId] = { wickets: 0 };
 
-    window.recordBall = function (event) {
-      if (!activeMatch) return;
-      // Save snapshot for Undo
-      undoStack.push(JSON.stringify(activeMatch));
-      if (undoStack.length > 30) undoStack.shift();
-
-      const bt = activeMatch.currentInnings === 1 ? activeMatch.teamA : activeMatch.teamB;
-      const st = activeMatch.playerStats[activeMatch.strikerId];
-      const bw = activeMatch.playerStats[activeMatch.bowlerId];
-      let legal = true;
-
-      if (event === 'WD' || event === 'NB') {
-        legal = false;
-        bt.runs += 1;
-        if (bw) bw.runsConceded += 1;
-        activeMatch.currentOverBalls.push(event);
-      } else if (event === 'LB' || event === 'B') {
-        bt.runs += 1;
-        bt.balls += 1;
-        if (st) st.balls += 1;
-        if (bw) bw.ballsBowled += 1;
-        activeMatch.currentOverBalls.push(event);
-        [activeMatch.strikerId, activeMatch.nonStrikerId] = [activeMatch.nonStrikerId, activeMatch.strikerId];
-      } else if (event === 'W') {
-        bt.wickets += 1;
-        bt.balls += 1;
-        if (st) st.balls += 1;
-        if (bw) { bw.wickets += 1; bw.ballsBowled += 1; }
-        activeMatch.currentOverBalls.push('W');
-        showToast('OUT! Select new batsman.', 'info');
+      let isLegal = true;
+      if (val === "WD" || val === "NB") {
+        inn.runs += 1; isLegal = false;
+      } else if (val === "W") {
+        inn.wickets += 1; inn.balls += 1;
+        liveMatch.batStats[sId].balls += 1;
+        liveMatch.bowlStats[bId].wickets += 1;
+      } else if (val === "LB" || val === "B") {
+        inn.runs += 1; inn.balls += 1;
+        liveMatch.batStats[sId].balls += 1;
       } else {
-        const runs = parseInt(event, 10) || 0;
-        bt.runs += runs;
-        bt.balls += 1;
-        if (st) {
-          st.runs += runs;
-          st.balls += 1;
-          if (runs === 4) st.fours += 1;
-          if (runs === 6) st.sixes += 1;
+        inn.runs += val; inn.balls += 1;
+        liveMatch.batStats[sId].runs += val;
+        liveMatch.batStats[sId].balls += 1;
+        if (val === 4) liveMatch.batStats[sId].fours += 1;
+        if (val === 6) liveMatch.batStats[sId].sixes += 1;
+      }
+      inn.log.push({ val, sId, bId, isLegal });
+      renderLiveScoreboard();
+    }
+    function undoBall() {
+      const inn = currentInn();
+      const last = inn.log.pop();
+      if (!last) return;
+      const bs = liveMatch.batStats[last.sId];
+      const bl = liveMatch.bowlStats[last.bId];
+      if (last.val === "WD" || last.val === "NB") inn.runs -= 1;
+      else if (last.val === "W") { inn.wickets -= 1; inn.balls -= 1; bs.balls -= 1; bl.wickets -= 1; }
+      else if (last.val === "LB" || last.val === "B") { inn.runs -= 1; inn.balls -= 1; bs.balls -= 1; }
+      else {
+        inn.runs -= last.val; inn.balls -= 1; bs.runs -= last.val; bs.balls -= 1;
+        if (last.val === 4) bs.fours -= 1;
+        if (last.val === 6) bs.sixes -= 1;
+      }
+      renderLiveScoreboard();
+    }
+    function switchInnings() {
+      if (liveMatch.inning === 2) return;
+      liveMatch.target = liveMatch.inn1.runs + 1;
+      liveMatch.inning = 2;
+      liveMatch.batting = liveMatch.batting === "A" ? "B" : "A";
+      document.getElementById("switchInnBtn").style.display = "none";
+      populateLiveSelectors();
+      renderLiveScoreboard();
+    }
+    function renderLiveScoreboard() {
+      const inn = currentInn();
+      const ov = `${Math.floor(inn.balls / 6)}.${inn.balls % 6}`;
+      const crr = inn.balls ? ((inn.runs / inn.balls) * 6).toFixed(2) : "0.00";
+      document.getElementById("liveMatchTitle").textContent = `${liveMatch.teamA} vs ${liveMatch.teamB} (Inn ${liveMatch.inning})`;
+      document.getElementById("liveScoreText").textContent = `${inn.runs}/${inn.wickets}`;
+      document.getElementById("liveOversText").textContent = `Overs: ${ov} / ${liveMatch.overs} | CRR: ${crr}`;
+      document.getElementById("liveTargetText").textContent = liveMatch.target ? `Target: ${liveMatch.target} | Need ${Math.max(0, liveMatch.target - inn.runs)}` : "";
+      document.getElementById("ballLog").innerHTML = inn.log.slice(-12).map(b => {
+        const cls = b.val === "W" ? "w" : b.val === 4 ? "b4" : b.val === 6 ? "b6" : "";
+        return `<span class="ball-pill ${cls}">${b.val}</span>`;
+      }).join("");
+    }
+    function endAndSaveMatch() {
+      if (!confirm("End match & save records to Dashboard?")) return;
+      // Update player lifetime career stats
+      const played = new Set([...liveMatch.playersA, ...liveMatch.playersB]);
+      played.forEach(pid => {
+        const p = state.players.find(x => x.id === pid);
+        if (!p) return;
+        p.matches = (p.matches || 0) + 1;
+        const bs = liveMatch.batStats[pid];
+        if (bs) {
+          p.runs = (p.runs || 0) + bs.runs;
+          p.balls = (p.balls || 0) + bs.balls;
+          p.fours = (p.fours || 0) + bs.fours;
+          p.sixes = (p.sixes || 0) + bs.sixes;
         }
-        if (bw) { bw.runsConceded += runs; bw.ballsBowled += 1; }
-        activeMatch.currentOverBalls.push(String(runs));
-        if (runs % 2 === 1) {
-          [activeMatch.strikerId, activeMatch.nonStrikerId] = [activeMatch.nonStrikerId, activeMatch.strikerId];
-        }
-      }
-
-      if (legal && bt.balls % 6 === 0) {
-        [activeMatch.strikerId, activeMatch.nonStrikerId] = [activeMatch.nonStrikerId, activeMatch.strikerId];
-        showToast(`Over ${bt.balls / 6} completed! Strike rotated.`, 'info');
-        setTimeout(() => {
-          if (activeMatch && activeMatch.currentOverBalls.length >= 6) {
-            activeMatch.currentOverBalls = [];
-            saveActiveMatch();
-            renderLiveTab();
-          }
-        }, 700);
-      }
-
-      saveActiveMatch();
-      renderLiveTab();
-    };
-
-    function undoLastBall() {
-      if (undoStack.length === 0) return showToast('Nothing to undo!', 'info');
-      activeMatch = JSON.parse(undoStack.pop());
-      saveActiveMatch();
-      renderLiveTab();
-      showToast('Last ball undone!', 'info');
-    }
-
-    function swapInnings() {
-      if (!activeMatch) return;
-      if (activeMatch.currentInnings === 1) {
-        activeMatch.currentInnings = 2;
-        activeMatch.currentOverBalls = [];
-        activeMatch.strikerId = activeMatch.teamB.players[0] || activeMatch.strikerId;
-        activeMatch.nonStrikerId = activeMatch.teamB.players[1] || activeMatch.teamB.players[0];
-        activeMatch.bowlerId = activeMatch.teamA.players[0];
-        undoStack = [];
-        saveActiveMatch();
-        showToast(`Innings 2 started! ${activeMatch.teamB.name} batting.`);
-        renderLiveTab();
-      } else {
-        showToast('Both innings done. Click "End Match & Save".', 'info');
-      }
-    }
-
-    function endMatchAndSave() {
-      if (!activeMatch) return;
-      const a = activeMatch.teamA;
-      const b = activeMatch.teamB;
-      let winner = 'Match Tied';
-      if (a.runs > b.runs) winner = `${a.name} won by ${a.runs - b.runs} runs`;
-      else if (b.runs > a.runs) winner = `${b.name} won by ${Math.max(0, b.players.length - 1 - b.wickets)} wickets`;
-
-      Object.keys(activeMatch.playerStats).forEach(pid => {
-        const p = getPlayerById(pid);
-        const ms = activeMatch.playerStats[pid];
-        if (p && ms) {
-          if (!p.stats) p.stats = { matches: 0, runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, ballsBowled: 0, runsConceded: 0 };
-          p.stats.matches += 1;
-          p.stats.runs += ms.runs;
-          p.stats.balls += ms.balls;
-          p.stats.fours = (p.stats.fours || 0) + ms.fours;
-          p.stats.sixes = (p.stats.sixes || 0) + ms.sixes;
-          p.stats.wickets += ms.wickets;
-          p.stats.ballsBowled = (p.stats.ballsBowled || 0) + ms.ballsBowled;
-          p.stats.runsConceded = (p.stats.runsConceded || 0) + ms.runsConceded;
-        }
+        const bl = liveMatch.bowlStats[pid];
+        if (bl) p.wickets = (p.wickets || 0) + bl.wickets;
       });
+      const r1 = liveMatch.inn1.runs, r2 = liveMatch.inn2.runs;
+      const summary = liveMatch.target
+        ? (r2 >= liveMatch.target ? `${liveMatch.teamB} won` : `${liveMatch.teamA} won by ${liveMatch.target - 1 - r2} runs`)
+        : `${liveMatch.teamA} scored ${r1}/${liveMatch.inn1.wickets}`;
 
-      matchHistory.unshift({
-        id: activeMatch.id,
-        title: activeMatch.title,
-        date: activeMatch.date,
-        totalOvers: activeMatch.totalOvers,
-        teamA: { name: a.name, runs: a.runs, wickets: a.wickets, overs: formatOvers(a.balls) },
-        teamB: { name: b.name, runs: b.runs, wickets: b.wickets, overs: formatOvers(b.balls) },
-        winner,
-        playerStats: activeMatch.playerStats
+      state.matches.unshift({
+        id: "M" + Date.now(),
+        date: liveMatch.date,
+        teamA: liveMatch.teamA,
+        teamB: liveMatch.teamB,
+        scoreA: `${liveMatch.inn1.runs}/${liveMatch.inn1.wickets} (${Math.floor(liveMatch.inn1.balls/6)}.${liveMatch.inn1.balls%6})`,
+        scoreB: liveMatch.target ? `${liveMatch.inn2.runs}/${liveMatch.inn2.wickets} (${Math.floor(liveMatch.inn2.balls/6)}.${liveMatch.inn2.balls%6})` : "-",
+        result: summary
       });
-
-      activeMatch = null;
-      draftTeamA = [];
-      draftTeamB = [];
-      undoStack = [];
-      savePlayers();
-      saveMatches();
-      saveActiveMatch();
-      showToast('Match saved & lifetime player stats updated!');
-      switchTab('history');
+      liveMatch = null;
+      document.getElementById("matchSetupCard").style.display = "block";
+      document.getElementById("liveScoringCard").style.display = "none";
+      document.getElementById("switchInnBtn").style.display = "inline-flex";
+      renderAll(); pushToCloud(); switchTab("dashboard"); toast("Match saved to Dashboard!");
     }
 
-    // ==================== LEADERBOARD ====================
-    function renderLeaderboard() {
-      const topRuns = [...players].sort((a, b) => (b.stats?.runs || 0) - (a.stats?.runs || 0));
-      const topWkts = [...players].sort((a, b) => (b.stats?.wickets || 0) - (a.stats?.wickets || 0));
-
-      document.getElementById('leaderboard-runs-body').innerHTML = topRuns.map((p, i) => `
-        <tr class="border-b border-slate-800/70">
-          <td class="py-2.5 pr-2 font-black ${i === 0 ? 'text-orange-400' : 'text-slate-400'}">#${i + 1}</td>
-          <td class="py-2.5 pr-2">
-            <div class="flex items-center gap-2">
-              <img src="${p.photo || createAvatarSVG(p.name)}" class="w-8 h-8 rounded-full object-cover shrink-0 border border-orange-500/40" />
-              <div class="min-w-0">
-                <div class="font-bold text-white truncate max-w-[120px]">${p.name}</div>
-                <div class="text-[10px] text-emerald-400 font-semibold">${p.id}</div>
-              </div>
-            </div>
-          </td>
-          <td class="py-2.5 text-center text-slate-300 font-semibold">${p.stats?.matches || 0}</td>
-          <td class="py-2.5 text-center font-black text-orange-400">${p.stats?.runs || 0}</td>
-          <td class="py-2.5 text-center text-slate-300">${p.stats?.balls || 0}</td>
-          <td class="py-2.5 text-center text-amber-300 font-semibold">${calcStrikeRate(p.stats?.runs || 0, p.stats?.balls || 0)}</td>
-          <td class="py-2.5 text-center text-blue-300">${p.stats?.fours || 0}/${p.stats?.sixes || 0}</td>
-        </tr>
-      `).join('');
-
-      document.getElementById('leaderboard-wickets-body').innerHTML = topWkts.map((p, i) => `
-        <tr class="border-b border-slate-800/70">
-          <td class="py-2.5 pr-2 font-black ${i === 0 ? 'text-purple-400' : 'text-slate-400'}">#${i + 1}</td>
-          <td class="py-2.5 pr-2">
-            <div class="flex items-center gap-2">
-              <img src="${p.photo || createAvatarSVG(p.name)}" class="w-8 h-8 rounded-full object-cover shrink-0 border border-purple-500/40" />
-              <div class="min-w-0">
-                <div class="font-bold text-white truncate max-w-[130px]">${p.name}</div>
-                <div class="text-[10px] text-emerald-400 font-semibold">${p.id}</div>
-              </div>
-            </div>
-          </td>
-          <td class="py-2.5 text-center text-slate-300 font-semibold">${p.stats?.matches || 0}</td>
-          <td class="py-2.5 text-center font-black text-purple-400">${p.stats?.wickets || 0}</td>
-          <td class="py-2.5 text-center text-slate-300">${p.stats?.runsConceded || 0}</td>
-        </tr>
-      `).join('');
-    }
-
-    // ==================== HISTORY ====================
-    function renderMatchHistory() {
-      const list = document.getElementById('history-list');
-      document.getElementById('history-count-label').textContent = `${matchHistory.length} Matches`;
-      if (matchHistory.length === 0) {
-        list.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">No completed matches yet.</div>`;
-        return;
-      }
-      list.innerHTML = matchHistory.map((m, idx) => `
-        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1">
-            <div class="text-[11px] font-semibold text-slate-400">${m.title || 'Club Match'} • ${m.date} • ${m.totalOvers} Overs</div>
-            <div class="text-sm sm:text-base font-black text-white">
-              ${m.teamA.name} <span class="text-emerald-400">${m.teamA.runs}/${m.teamA.wickets}</span>
-              <span class="text-slate-500 text-xs">(${m.teamA.overs})</span>
-              <span class="text-slate-500 text-xs mx-1">vs</span>
-              ${m.teamB.name} <span class="text-amber-400">${m.teamB.runs}/${m.teamB.wickets}</span>
-              <span class="text-slate-500 text-xs">(${m.teamB.overs})</span>
-            </div>
-            <div class="text-xs font-bold text-emerald-400"><i class="fa-solid fa-trophy mr-1"></i>${m.winner}</div>
-          </div>
-          <button onclick="openMatchSummary(${idx})" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 text-xs font-bold px-4 py-2 rounded-xl shrink-0">View Scorecard</button>
-        </div>
-      `).join('');
-    }
-
-    window.openMatchSummary = function (idx) {
-      const m = matchHistory[idx];
-      if (!m) return;
-      const rows = Object.keys(m.playerStats || {}).map(pid => {
-        const p = getPlayerById(pid);
-        const s = m.playerStats[pid];
-        if (!p) return '';
-        return `
-          <tr class="border-b border-slate-800 text-xs">
-            <td class="py-2 pr-2 font-bold text-white">${p.name} <span class="text-[10px] text-emerald-400">${p.id}</span></td>
-            <td class="py-2 text-center font-bold text-emerald-400">${s.runs} (${s.balls})</td>
-            <td class="py-2 text-center text-blue-300">${s.fours || 0}/${s.sixes || 0}</td>
-            <td class="py-2 text-center font-bold text-purple-400">${s.wickets}-${s.runsConceded}</td>
-          </tr>
-        `;
-      }).join('');
-      openModal(`
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-lg bg-emerald-600/20 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-shield-halved"></i></span>
-            <div>
-              <h3 class="text-sm sm:text-base font-black text-white">${m.title || 'DCC Match Scorecard'}</h3>
-              <p class="text-[10px] text-slate-400">${m.date} • ${m.totalOvers} Overs</p>
-            </div>
-          </div>
-          <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
-        </div>
-        <div class="bg-slate-900 rounded-xl p-3 mb-4 text-xs space-y-1 border border-slate-800">
-          <div class="font-bold text-white">${m.teamA.name}: <span class="text-emerald-400">${m.teamA.runs}/${m.teamA.wickets} (${m.teamA.overs})</span></div>
-          <div class="font-bold text-white">${m.teamB.name}: <span class="text-amber-400">${m.teamB.runs}/${m.teamB.wickets} (${m.teamB.overs})</span></div>
-          <div class="font-bold text-emerald-400 pt-1"><i class="fa-solid fa-trophy mr-1"></i>${m.winner}</div>
-        </div>
-        <table class="w-full text-left">
-          <thead>
-            <tr class="text-[10px] text-slate-400 uppercase border-b border-slate-700">
-              <th class="pb-2">Player</th>
-              <th class="pb-2 text-center">R (B)</th>
-              <th class="pb-2 text-center">4/6</th>
-              <th class="pb-2 text-center">W-R</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      `);
-    };
-
-    // ==================== BACKUP & RESTORE ====================
-    function exportJSON() {
-      const data = {
-        club: 'Damakunda Cricket Club',
-        location: 'Sonaraithari, Deoghar, Jharkhand',
-        exportedAt: new Date().toISOString(),
-        players,
-        matchHistory
-      };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Damakunda_Cricket_Club_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('JSON backup downloaded!');
-    }
-
-    function confirmClearAllData() {
-      openModal(`
-        <div class="space-y-4">
-          <h3 class="text-base font-black text-white flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-red-400"></i> Clear All Data?</h3>
-          <p class="text-xs sm:text-sm text-slate-300">This will permanently delete all players, photos, and match records stored in this browser. Make sure you exported a JSON backup first.</p>
-          <div class="flex justify-end gap-2 pt-2">
-            <button onclick="closeModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-4 py-2 rounded-xl">Cancel</button>
-            <button onclick="executeClearAllData()" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-xl">Yes, Delete All</button>
-          </div>
-        </div>
-      `);
-    }
-
-    window.executeClearAllData = function () {
-      players = [];
-      matchHistory = [];
-      activeMatch = null;
-      draftTeamA = [];
-      draftTeamB = [];
-      undoStack = [];
-      savePlayers();
-      saveMatches();
-      saveActiveMatch();
-      closeModal();
-      showToast('All data cleared!', 'info');
-      switchTab('home');
-    };
-
-    // ==================== INIT ====================
-    document.addEventListener('DOMContentLoaded', () => {
-      loadState();
+    // Dashboard & Leaderboards & History
+    function renderAll() {
       renderBanners();
-      restartBannerAutoSlide();
-      renderHome();
+      renderPlayers();
+      renderSetupTeams();
 
-      // Banner Prev / Next / Touch Swipe Controls
-      document.getElementById('banner-prev').addEventListener('click', prevBanner);
-      document.getElementById('banner-next').addEventListener('click', nextBanner);
-      const carouselEl = document.getElementById('banner-carousel');
-      carouselEl.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
-      carouselEl.addEventListener('touchend', e => {
-        const diff = e.changedTouches[0].screenX - touchStartX;
-        if (Math.abs(diff) > 40) { diff < 0 ? nextBanner() : prevBanner(); }
-      }, { passive: true });
+      document.getElementById("dMatches").textContent = state.matches.length;
+      document.getElementById("dPlayers").textContent = state.players.length;
+      document.getElementById("dRuns").textContent = state.players.reduce((s, p) => s + (p.runs || 0), 0);
+      document.getElementById("dWickets").textContent = state.players.reduce((s, p) => s + (p.wickets || 0), 0);
 
-      document.querySelectorAll('.nav-tab, .nav-tab-mobile').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      const byRuns = [...state.players].sort((a, b) => (b.runs || 0) - (a.runs || 0));
+      const byWkts = [...state.players].sort((a, b) => (b.wickets || 0) - (a.wickets || 0));
+
+      const oc = byRuns[0];
+      document.getElementById("orangeCapCard").innerHTML = oc ? `
+        <img src="${oc.photo || DEFAULT_AVATAR}" class="avatar" />
+        <div><div style="font-size:10px;font-weight:800;color:#fed7aa;">🧢 ORANGE CAP</div>
+        <div style="font-size:14px;font-weight:800;">${oc.name}</div>
+        <div style="font-size:12px;">${oc.runs || 0} Runs (${oc.balls || 0}b)</div></div>` : `<div>No Runs Yet</div>`;
+
+      const pc = byWkts[0];
+      document.getElementById("purpleCapCard").innerHTML = pc ? `
+        <img src="${pc.photo || DEFAULT_AVATAR}" class="avatar" />
+        <div><div style="font-size:10px;font-weight:800;color:#e9d5ff;">🟣 PURPLE CAP</div>
+        <div style="font-size:14px;font-weight:800;">${pc.name}</div>
+        <div style="font-size:12px;">${pc.wickets || 0} Wickets</div></div>` : `<div>No Wickets Yet</div>`;
+
+      document.getElementById("orangeBoard").innerHTML = byRuns.slice(0, 10).map((p, i) => `
+        <div class="item-row"><div class="item-left"><b style="color:var(--gold);">#${i+1}</b>
+        <img src="${p.photo || DEFAULT_AVATAR}" class="avatar-sm" />
+        <div class="item-info"><h4>${p.name} <span class="id-chip">${p.id}</span></h4><p>Matches: ${p.matches||0} | 4s: ${p.fours||0} | 6s: ${p.sixes||0}</p></div></div>
+        <b>${p.runs||0} R</b></div>`).join("") || `<div class="empty">No data</div>`;
+
+      document.getElementById("purpleBoard").innerHTML = byWkts.slice(0, 10).map((p, i) => `
+        <div class="item-row"><div class="item-left"><b style="color:#c4b5fd;">#${i+1}</b>
+        <img src="${p.photo || DEFAULT_AVATAR}" class="avatar-sm" />
+        <div class="item-info"><h4>${p.name} <span class="id-chip">${p.id}</span></h4><p>Matches: ${p.matches||0}</p></div></div>
+        <b>${p.wickets||0} W</b></div>`).join("") || `<div class="empty">No data</div>`;
+
+      const drawMatch = m => `
+        <div class="item-row">
+          <div class="item-info">
+            <h4>${m.teamA} vs ${m.teamB}</h4>
+            <p>${m.date} • ${m.scoreA} | ${m.scoreB}</p>
+            <p style="color:var(--gold-light);font-weight:700;">${m.result}</p>
+          </div>
+          ${isAdmin ? `<button class="btn btn-red btn-sm" onclick="deleteMatch('${m.id}')">🗑️</button>` : ""}
+        </div>`;
+
+      document.getElementById("recentMatchesList").innerHTML = state.matches.slice(0, 3).map(drawMatch).join("") || `<div class="empty">No matches recorded yet.</div>`;
+      document.getElementById("matchHistoryList").innerHTML = state.matches.map(drawMatch).join("") || `<div class="empty">No matches recorded yet.</div>`;
+    }
+    function deleteMatch(id) {
+      requireAdmin(() => {
+        if (!confirm("Delete this match record?")) return;
+        state.matches = state.matches.filter(m => m.id !== id);
+        renderAll(); pushToCloud(); toast("Match deleted");
       });
+    }
 
-      document.getElementById('player-search').addEventListener('input', renderPlayers);
-
-      document.getElementById('new-player-photo').addEventListener('change', e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        compressImage(file, base64 => {
-          uploadedPhotoBase64 = base64;
-          const img = document.getElementById('new-player-photo-preview');
-          img.src = base64;
-          img.classList.remove('hidden');
-          document.getElementById('new-player-photo-placeholder').classList.add('hidden');
-        });
+    // Backup & Restore
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "damakunda_cricket_backup.json";
+      a.click();
+    }
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          state = JSON.parse(ev.target.result);
+          renderAll(); pushToCloud(); toast("Backup restored!");
+        } catch { alert("Invalid JSON file"); }
+      };
+      reader.readAsText(file);
+    }
+    function clearAllData() {
+      requireAdmin(() => {
+        if (!confirm("Delete ALL players and match history?")) return;
+        state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        renderAll(); pushToCloud(); toast("Data reset");
       });
+    }
 
-      document.getElementById('player-form').addEventListener('submit', e => {
-        e.preventDefault();
-        const name = document.getElementById('new-player-name').value.trim();
-        const role = document.getElementById('new-player-role').value;
-        const jersey = document.getElementById('new-player-jersey').value.trim();
-        if (!name) return;
-
-        const newId = generateNextPlayerId();
-        players.push({
-          id: newId,
-          name,
-          role,
-          jersey,
-          photo: uploadedPhotoBase64 || createAvatarSVG(name, '#059669'),
-          stats: { matches: 0, runs: 0, balls: 0, fours: 0, sixes: 0, wickets: 0, ballsBowled: 0, runsConceded: 0 }
-        });
-        savePlayers();
-
-        e.target.reset();
-        uploadedPhotoBase64 = '';
-        document.getElementById('new-player-photo-preview').classList.add('hidden');
-        document.getElementById('new-player-photo-placeholder').classList.remove('hidden');
-
-        showToast(`${name} saved! Auto ID: ${newId}`);
-        renderPlayers();
-      });
-
-      document.getElementById('btn-start-match').addEventListener('click', startMatch);
-      document.getElementById('btn-undo-ball').addEventListener('click', undoLastBall);
-      document.getElementById('btn-swap-innings').addEventListener('click', swapInnings);
-      document.getElementById('btn-end-match').addEventListener('click', endMatchAndSave);
-
-      document.getElementById('btn-swap-strike').addEventListener('click', () => {
-        if (!activeMatch) return;
-        [activeMatch.strikerId, activeMatch.nonStrikerId] = [activeMatch.nonStrikerId, activeMatch.strikerId];
-        saveActiveMatch();
-        renderLiveTab();
-      });
-
-      document.getElementById('select-striker').addEventListener('change', e => {
-        if (activeMatch) { activeMatch.strikerId = e.target.value; saveActiveMatch(); renderLiveTab(); }
-      });
-      document.getElementById('select-nonstriker').addEventListener('change', e => {
-        if (activeMatch) { activeMatch.nonStrikerId = e.target.value; saveActiveMatch(); renderLiveTab(); }
-      });
-      document.getElementById('select-bowler').addEventListener('change', e => {
-        if (activeMatch) { activeMatch.bowlerId = e.target.value; saveActiveMatch(); renderLiveTab(); }
-      });
-
-      document.getElementById('btn-export-top').addEventListener('click', exportJSON);
-      document.getElementById('btn-export-json').addEventListener('click', exportJSON);
-      document.getElementById('btn-clear-data').addEventListener('click', confirmClearAllData);
-      document.getElementById('btn-sync-now').addEventListener('click', () => pullFromFirebase(true));
-
-      document.getElementById('input-import-json').addEventListener('change', e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            if (!Array.isArray(parsed.players)) throw new Error('Invalid backup format');
-            players = parsed.players;
-            matchHistory = Array.isArray(parsed.matchHistory) ? parsed.matchHistory : [];
-            savePlayers();
-            saveMatches();
-            showToast('Backup restored successfully!');
-            switchTab('home');
-          } catch (err) {
-            showToast('Invalid JSON backup file!', 'error');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-
-      document.getElementById('modal-overlay').addEventListener('click', e => {
-        if (e.target.id === 'modal-overlay') closeModal();
-      });
-
-      // Initial Firebase Sync + auto-poll every 5 seconds for live multi-device viewing
-      pullFromFirebase(false);
-      syncTimer = setInterval(() => pullFromFirebase(false), 5000);
-    });
+    // Init
+    renderAll();
+    pullFromCloud();
+    setInterval(() => pullFromCloud(false), 5000);
   </script>
 </body>
 </html>
-```

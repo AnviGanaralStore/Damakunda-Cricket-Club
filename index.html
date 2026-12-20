@@ -135,6 +135,7 @@
     .btn:active { transform: scale(0.97); }
     .btn-gold { background: var(--gold); color: #062118; }
     .btn-green { background: var(--green); color: #042f2e; }
+    .btn-wa { background: #25d366; color: #052e16; }
     .btn-red { background: var(--red); color: #fff; }
     .btn-blue { background: var(--blue); color: #fff; }
     .btn-dark { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.15); }
@@ -409,7 +410,11 @@
         </div>
         <div id="teamBList" style="margin-bottom:12px;"></div>
 
-        <button class="btn btn-green btn-block" onclick="startLiveMatch()">🚀 Start Match Scoring</button>
+        <!-- Start Match + WhatsApp Alert Side by Side -->
+        <div class="grid-2">
+          <button class="btn btn-green" onclick="startLiveMatch()">🚀 Start Match</button>
+          <button class="btn btn-wa" onclick="openWaNotifyModal()">📲 WhatsApp Alert</button>
+        </div>
       </div>
 
       <div id="liveScoringCard" style="display:none;">
@@ -519,7 +524,7 @@
     <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span class="ico">⚙️</span>Backup</button>
   </nav>
 
-  <!-- Modal: Add / Edit Player (ONLY Name, Age, Role, Photo) -->
+  <!-- Modal: Add / Edit Player (Name, Age, WhatsApp Number, Role, Photo) -->
   <div class="modal-bg" id="playerModal">
     <div class="modal">
       <div class="card-title"><span id="playerModalTitle">Add Player</span><button class="btn btn-dark btn-sm" onclick="closeModal('playerModal')">✕</button></div>
@@ -533,6 +538,11 @@
       <div class="std-field">
         <label>Age *</label>
         <input id="pAge" type="number" min="5" max="80" placeholder="Enter Age (e.g. 22)" />
+      </div>
+
+      <div class="std-field">
+        <label>WhatsApp Number (10-digit)</label>
+        <input id="pPhone" type="tel" maxlength="10" placeholder="e.g. 9876543210" />
       </div>
 
       <div class="std-field">
@@ -554,6 +564,24 @@
       </div>
 
       <button class="btn btn-gold btn-block" onclick="savePlayer()">Save Player</button>
+    </div>
+  </div>
+
+  <!-- Modal: Send Attractive WhatsApp Match Alert -->
+  <div class="modal-bg" id="waModal">
+    <div class="modal">
+      <div class="card-title">📲 Send Match WhatsApp Alert <button class="btn btn-dark btn-sm" onclick="closeModal('waModal')">✕</button></div>
+      <div style="background:#061c14;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px;">
+        <div style="font-size:11px;color:var(--gold);font-weight:800;margin-bottom:4px;">MESSAGE PREVIEW:</div>
+        <pre id="waPreview" style="white-space:pre-wrap;font-size:12px;color:#e2e8f0;font-family:inherit;line-height:1.45;"></pre>
+      </div>
+      <button class="btn btn-wa btn-block" style="margin-bottom:12px;" onclick="sendWaToGroup()">
+        📢 Send to WhatsApp Group
+      </button>
+      <div style="font-size:12px;font-weight:700;color:var(--gold-light);margin-bottom:6px;">
+        Ya kisi bhi player ko personal bhejein:
+      </div>
+      <div id="waPlayersList"></div>
     </div>
   </div>
 
@@ -609,6 +637,7 @@
   <script>
     const DB_URL = "https://damakunda-cricket-club-default-rtdb.asia-southeast1.firebasedatabase.app/dccData.json";
     const STORAGE_KEY = "dcc_club_data_v4";
+    const APP_URL = "https://anviganaralstore.github.io/Damakunda-Cricket-Club/";
     const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%2312382a'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%23f59e0b'/%3E%3Cpath d='M16 68 C16 50 64 50 64 68 Z' fill='%23f59e0b'/%3E%3C/svg%3E";
 
     const DEFAULT_DATA = {
@@ -619,10 +648,10 @@
         { id: "b3", badge: "REGISTRATION", title: "New Village Players Welcome", subtitle: "Contact Admin to get your photo & official DCC Player ID.", theme: "linear-gradient(135deg,#1e3a8a,#2563eb)" }
       ],
       players: [
-        { id: "DCC001", name: "Nivas Rana", age: 26, role: "All-Rounder", photo: DEFAULT_AVATAR, matches: 12, runs: 284, balls: 192, wickets: 14, fours: 26, sixes: 11 },
-        { id: "DCC002", name: "Rahul Kumar", age: 23, role: "Batting", photo: DEFAULT_AVATAR, matches: 10, runs: 312, balls: 205, wickets: 2, fours: 34, sixes: 15 },
-        { id: "DCC003", name: "Amit Verma", age: 25, role: "Bowling", photo: DEFAULT_AVATAR, matches: 11, runs: 88, balls: 74, wickets: 19, fours: 7, sixes: 3 },
-        { id: "DCC004", name: "Sintu Rana", age: 21, role: "All-Rounder", photo: DEFAULT_AVATAR, matches: 9, runs: 196, balls: 148, wickets: 8, fours: 18, sixes: 9 }
+        { id: "DCC001", name: "Nivas Rana", age: 26, phone: "", role: "All-Rounder", photo: DEFAULT_AVATAR, matches: 12, runs: 284, balls: 192, wickets: 14, fours: 26, sixes: 11 },
+        { id: "DCC002", name: "Rahul Kumar", age: 23, phone: "", role: "Batting", photo: DEFAULT_AVATAR, matches: 10, runs: 312, balls: 205, wickets: 2, fours: 34, sixes: 15 },
+        { id: "DCC003", name: "Amit Verma", age: 25, phone: "", role: "Bowling", photo: DEFAULT_AVATAR, matches: 11, runs: 88, balls: 74, wickets: 19, fours: 7, sixes: 3 },
+        { id: "DCC004", name: "Sintu Rana", age: 21, phone: "", role: "All-Rounder", photo: DEFAULT_AVATAR, matches: 9, runs: 196, balls: 148, wickets: 8, fours: 18, sixes: 9 }
       ],
       matches: [
         {
@@ -679,10 +708,9 @@
     }
 
     function shareApp() {
-      const appUrl = "https://anviganaralstore.github.io/Damakunda-Cricket-Club/";
-      const text = `🏏 Damakunda Cricket Club Live Score & Record Book!\nApna Player ID, Match History, Orange/Purple Cap aur Live Score yahan dekhein:\n${appUrl}`;
+      const text = `🏏 Damakunda Cricket Club Live Score & Record Book!\nApna Player ID, Match History, Orange/Purple Cap aur Live Score yahan dekhein:\n${APP_URL}`;
       if (navigator.share) {
-        navigator.share({ title: "Damakunda Cricket Club", text, url: appUrl }).catch(() => {});
+        navigator.share({ title: "Damakunda Cricket Club", text, url: APP_URL }).catch(() => {});
       } else {
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
       }
@@ -853,7 +881,7 @@
       showSuccess("Banner Deleted!", "Slide removed successfully.");
     }
 
-    // Players (Only Name, Age, Role, Photo)
+    // Players (Name, Age, WhatsApp Number, Role, Photo)
     function generateNextId() {
       let max = 0;
       state.players.forEach(p => {
@@ -893,6 +921,7 @@
           document.getElementById("playerModalTitle").textContent = "Edit Player (" + p.id + ")";
           document.getElementById("pName").value = p.name;
           document.getElementById("pAge").value = p.age || "";
+          document.getElementById("pPhone").value = p.phone || "";
           document.getElementById("pRole").value = (p.role === "Batsman" ? "Batting" : p.role === "Bowler" ? "Bowling" : p.role) || "All-Rounder";
           if (p.photo && p.photo !== DEFAULT_AVATAR) {
             document.getElementById("pPhotoPreview").src = p.photo;
@@ -902,6 +931,7 @@
           document.getElementById("playerModalTitle").textContent = "Add Player (" + generateNextId() + ")";
           document.getElementById("pName").value = "";
           document.getElementById("pAge").value = "";
+          document.getElementById("pPhone").value = "";
           document.getElementById("pRole").value = "Batting";
         }
         openModal("playerModal");
@@ -910,6 +940,7 @@
     function savePlayer() {
       const name = document.getElementById("pName").value.trim();
       const age = document.getElementById("pAge").value.trim();
+      const phone = document.getElementById("pPhone").value.replace(/\D/g, "").slice(-10);
       const role = document.getElementById("pRole").value;
       if (!name) return alert("Player ka naam daalein!");
       if (!age) return alert("Player ki age daalein!");
@@ -922,6 +953,7 @@
           ...existing,
           name,
           age: parseInt(age, 10),
+          phone,
           role,
           photo: tempPhoto || existing.photo || DEFAULT_AVATAR
         };
@@ -934,6 +966,7 @@
           id: newId,
           name,
           age: parseInt(age, 10),
+          phone,
           role,
           photo: tempPhoto || DEFAULT_AVATAR,
           matches: 0, runs: 0, balls: 0, wickets: 0, fours: 0, sixes: 0
@@ -962,7 +995,8 @@
             <img src="${p.photo || DEFAULT_AVATAR}" class="avatar" />
             <div class="item-info">
               <h4>${p.name} <span class="id-chip">${p.id}</span></h4>
-              <p>${p.age ? 'Age: ' + p.age + ' • ' : ''}${p.role} • M: ${p.matches||0} | R: ${p.runs||0} | W: ${p.wickets||0}</p>
+              <p>${p.age ? 'Age: ' + p.age + ' • ' : ''}${p.role}${p.phone ? ' • 📞 ' + p.phone : ''}</p>
+              <p>M: ${p.matches||0} | R: ${p.runs||0} | W: ${p.wickets||0}</p>
             </div>
           </div>
           ${isAdmin ? `<div style="display:flex;gap:5px;">
@@ -971,6 +1005,62 @@
           </div>` : ""}
         </div>
       `).join("");
+    }
+
+    // WhatsApp Match Alert Builder
+    function buildMatchMessage(playerName = "") {
+      const tA = document.getElementById("teamAName").value.trim() || "Damakunda XI";
+      const tB = document.getElementById("teamBName").value.trim() || "Sonaraithari XI";
+      const overs = document.getElementById("matchOvers").value || "6";
+      const batFirst = document.getElementById("battingFirst").value === "A" ? tA : tB;
+      const dateStr = new Date().toLocaleDateString("en-IN");
+
+      const namesA = setupTeamA.map(id => {
+        const p = state.players.find(x => x.id === id);
+        return p ? p.name : id;
+      }).join(", ") || "All Squad Players";
+      const namesB = setupTeamB.map(id => {
+        const p = state.players.find(x => x.id === id);
+        return p ? p.name : id;
+      }).join(", ") || "All Squad Players";
+
+      const greet = playerName ? `Namaste *${playerName}* bhai! 🙏\n` : "";
+      return `🏏 *DAMAKUNDA CRICKET CLUB* 🏏\n━━━━━━━━━━━━━━━━━━\n${greet}🔥 *AAJ KA MATCH SHURU HONE WALA HAI!*\n\n📅 Date: ${dateStr}\n📍 Ground: Damakunda Ground\n⚡ Overs: ${overs} Overs\n\n*${tA}*  🆚  *${tB}*\n🏏 Pehle Batting: *${batFirst}*\n\n👥 *${tA}:* ${namesA}\n👥 *${tB}:* ${namesB}\n\n📲 Live Score & Record dekhein:\n${APP_URL}\n\nJaldi ground pahunchein! Best of luck! 🏆`;
+    }
+
+    function openWaNotifyModal() {
+      document.getElementById("waPreview").textContent = buildMatchMessage();
+      const selectedIds = [...new Set([...setupTeamA, ...setupTeamB])];
+      const list = selectedIds.length
+        ? selectedIds.map(id => state.players.find(p => p.id === id)).filter(Boolean)
+        : state.players;
+
+      document.getElementById("waPlayersList").innerHTML = list.map(p => `
+        <div class="item-row">
+          <div class="item-info">
+            <h4>${p.name} <span class="id-chip">${p.id}</span></h4>
+            <p>${p.phone ? "📞 +91 " + p.phone : "⚠️ WhatsApp number add nahi hai"}</p>
+          </div>
+          ${p.phone
+            ? `<button class="btn btn-wa btn-sm" onclick="sendWaToPlayer('${p.id}')">Send 📲</button>`
+            : `<button class="btn btn-dark btn-sm" onclick="closeModal('waModal'); openPlayerModal('${p.id}')">+ Add No.</button>`
+          }
+        </div>
+      `).join("") || `<div class="empty">No players found.</div>`;
+
+      openModal("waModal");
+    }
+
+    function sendWaToPlayer(pid) {
+      const p = state.players.find(x => x.id === pid);
+      if (!p || !p.phone) return;
+      const msg = buildMatchMessage(p.name);
+      window.open(`https://wa.me/91${p.phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function sendWaToGroup() {
+      const msg = buildMatchMessage();
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
     // Live Match Setup & Scoring (Search by Name or ID)

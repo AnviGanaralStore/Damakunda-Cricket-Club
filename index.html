@@ -140,6 +140,16 @@
 
       <!-- Header Right Actions -->
       <div class="flex items-center gap-2">
+        <!-- Firebase Sync Status Badge -->
+        <div id="sync-status-badge" class="bg-slate-900 border border-slate-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-amber-300">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="sync-status-text">Syncing...</span>
+        </div>
+        <!-- Manual Sync Button -->
+        <button id="btn-sync-now" title="Sync Now with Firebase"
+          class="bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold p-2 rounded-xl flex items-center justify-center transition active:scale-95">
+          <i id="sync-refresh-icon" class="fa-solid fa-rotate text-emerald-400"></i>
+        </button>
         <button id="btn-export-top" title="Export JSON Backup"
           class="bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1.5 transition active:scale-95">
           <i class="fa-solid fa-download text-emerald-400"></i>
@@ -556,6 +566,8 @@
             <button onclick="recordBall('W')" class="bg-red-600 hover:bg-red-500 border border-red-400/50 text-white font-black text-base py-4 rounded-xl shadow-lg shadow-red-900/30 transition active:scale-95">OUT (W)</button>
             <button onclick="recordBall('WD')" class="bg-amber-600 hover:bg-amber-500 border border-amber-400/50 text-white font-extrabold text-sm py-4 rounded-xl transition active:scale-95">Wide (WD)</button>
             <button onclick="recordBall('NB')" class="bg-purple-600 hover:bg-purple-500 border border-purple-400/50 text-white font-extrabold text-sm py-4 rounded-xl transition active:scale-95">No Ball</button>
+            <button onclick="recordBall('LB')" class="bg-slate-700 hover:bg-slate-600 border border-slate-500/50 text-white font-extrabold text-sm py-4 rounded-xl transition active:scale-95">Leg Bye (LB)</button>
+            <button onclick="recordBall('B')" class="bg-slate-700 hover:bg-slate-600 border border-slate-500/50 text-white font-extrabold text-sm py-4 rounded-xl transition active:scale-95">Bye (B)</button>
           </div>
         </div>
       </div>
@@ -687,6 +699,9 @@
   </nav>
 
   <script>
+    const FIREBASE_DB_URL = 'https://damakunda-cricket-club-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const FIREBASE_ENDPOINT = `${FIREBASE_DB_URL}/dccData.json`;
+
     const STORAGE_KEYS = {
       PLAYERS: 'dcc_players_v2',
       MATCHES: 'dcc_matches_v2',
@@ -694,13 +709,10 @@
       BANNERS: 'dcc_banners_v1'
     };
 
-    // Pre-loaded Update Banner Slides
-    const DEFAULT_BANNERS = [
-      {
-        id: 'B1',
-        badge: 'LIVE MATCH',
-        title: 'Sunday Village Cup 2026',
-        subtitle: 'Damakunda XI vs Sonaraithari Stars • Morning 7:00 AM @ Damakunda Ground',
+    let syncTimer = null;
+    let isPushingToFirebase = false;
+    let pendingPush = false;
+    let currentTabId = 'home';
         theme: 'emerald'
       },
       {
@@ -823,7 +835,7 @@
       try {
         const sp = localStorage.getItem(STORAGE_KEYS.PLAYERS);
         players = sp ? JSON.parse(sp) : JSON.parse(JSON.stringify(DEMO_PLAYERS));
-        if (!sp) savePlayers();
+        if (!sp) localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(players));
 
         const sm = localStorage.getItem(STORAGE_KEYS.MATCHES);
         matchHistory = sm ? JSON.parse(sm) : [];
@@ -833,12 +845,153 @@
 
         const sb = localStorage.getItem(STORAGE_KEYS.BANNERS);
         banners = sb ? JSON.parse(sb) : JSON.parse(JSON.stringify(DEFAULT_BANNERS));
-        if (!sb) saveBanners();
+        if (!sb) localStorage.setItem(STORAGE_KEYS.BANNERS, JSON.stringify(banners));
       } catch (e) {
         console.error('State load error:', e);
         players = JSON.parse(JSON.stringify(DEMO_PLAYERS));
         banners = JSON.parse(JSON.stringify(DEFAULT_BANNERS));
       }
+    }
+
+    // ==================== FIREBASE REALTIME DATABASE REST SYNC ====================
+    function setSyncStatus(state, label) {
+      const badge = document.getElementById('sync-status-badge');
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      const icon = document.getElementById('sync-refresh-icon');
+      if (!badge || !dot || !text) return;
+
+      if (state === 'synced') {
+        badge.className = 'bg-emerald-950/80 border border-emerald-500/40 text-[10px] sm:text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-emerald-300';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = label || 'Live Synced';
+        if (icon) icon.classList.remove('fa-spin');
+      } else if (state === 'syncing') {
+        badge.className = 'bg-amber-950/80 border border-amber-500/40 text-[10px] sm:text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-amber-300';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        text.textContent = label || 'Syncing...';
+        if (icon) icon.classList.add('fa-spin');
+      } else {
+        badge.className = 'bg-red-950/80 border border-red-500/40 text-[10px] sm:text-[11px] font-bold px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-red-300';
+        dot.className = 'w-2 h-2 rounded-full bg-red-400';
+        text.textContent = label || 'Offline';
+        if (icon) icon.classList.remove('fa-spin');
+      }
+    }
+
+    async function pushToFirebase() {
+      if (isPushingToFirebase) {
+        pendingPush = true;
+        return;
+      }
+      isPushingToFirebase = true;
+      setSyncStatus('syncing', 'Saving...');
+      try {
+        const payload = {
+          players,
+          matchHistory,
+          activeMatch,
+          banners,
+          updatedAt: Date.now()
+        };
+        const res = await fetch(FIREBASE_ENDPOINT, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncStatus('synced', 'Live Synced');
+      } catch (err) {
+        console.error('Firebase push error:', err);
+        setSyncStatus('offline', 'Offline');
+      } finally {
+        isPushingToFirebase = false;
+        if (pendingPush) {
+          pendingPush = false;
+          pushToFirebase();
+        }
+      }
+    }
+
+    async function pullFromFirebase(manual = false) {
+      if (isPushingToFirebase) return;
+      if (manual) setSyncStatus('syncing', 'Syncing...');
+      try {
+        const res = await fetch(FIREBASE_ENDPOINT, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (data && typeof data === 'object') {
+          let changed = false;
+          if (Array.isArray(data.players) && JSON.stringify(data.players) !== JSON.stringify(players)) {
+            players = data.players;
+            localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(players));
+            changed = true;
+          }
+          if (Array.isArray(data.matchHistory) && JSON.stringify(data.matchHistory) !== JSON.stringify(matchHistory)) {
+            matchHistory = data.matchHistory;
+            localStorage.setItem(STORAGE_KEYS.MATCHES, JSON.stringify(matchHistory));
+            changed = true;
+          }
+          const incomingActive = data.activeMatch || null;
+          if (JSON.stringify(incomingActive) !== JSON.stringify(activeMatch)) {
+            activeMatch = incomingActive;
+            if (activeMatch) localStorage.setItem(STORAGE_KEYS.ACTIVE_MATCH, JSON.stringify(activeMatch));
+            else localStorage.removeItem(STORAGE_KEYS.ACTIVE_MATCH);
+            changed = true;
+          }
+          if (Array.isArray(data.banners) && data.banners.length > 0 && JSON.stringify(data.banners) !== JSON.stringify(banners)) {
+            banners = data.banners;
+            localStorage.setItem(STORAGE_KEYS.BANNERS, JSON.stringify(banners));
+            renderBanners();
+            changed = true;
+          }
+
+          if (changed) refreshActiveTabUI();
+        } else if (manual) {
+          // Database empty — push initial local data
+          await pushToFirebase();
+        }
+        setSyncStatus('synced', 'Live Synced');
+        if (manual) showToast('Synced with Firebase!');
+      } catch (err) {
+        console.error('Firebase pull error:', err);
+        setSyncStatus('offline', 'Offline');
+        if (manual) showToast('Offline — showing saved local data', 'error');
+      }
+    }
+
+    function refreshActiveTabUI() {
+      if (currentTabId === 'home') renderHome();
+      if (currentTabId === 'players') renderPlayers();
+      if (currentTabId === 'new-match') renderTeamBuilder();
+      if (currentTabId === 'live') renderLiveTab();
+      if (currentTabId === 'leaderboard') renderLeaderboard();
+      if (currentTabId === 'history') renderMatchHistory();
+    }
+
+    function saveBanners() {
+      try { localStorage.setItem(STORAGE_KEYS.BANNERS, JSON.stringify(banners)); }
+      catch (e) { console.error(e); }
+      pushToFirebase();
+    }
+    function savePlayers() {
+      try { localStorage.setItem(STORAGE_KEYS.PLAYERS, JSON.stringify(players)); }
+      catch (e) { showToast('Storage limit reached! Export backup or use smaller photos.', 'error'); }
+      pushToFirebase();
+    }
+    function saveMatches() {
+      try { localStorage.setItem(STORAGE_KEYS.MATCHES, JSON.stringify(matchHistory)); }
+      catch (e) { console.error(e); }
+      pushToFirebase();
+    }
+    function saveActiveMatch() {
+      try {
+        if (activeMatch) localStorage.setItem(STORAGE_KEYS.ACTIVE_MATCH, JSON.stringify(activeMatch));
+        else localStorage.removeItem(STORAGE_KEYS.ACTIVE_MATCH);
+      } catch (e) { console.error(e); }
+      pushToFirebase();
+    }
     }
     function saveBanners() {
       try { localStorage.setItem(STORAGE_KEYS.BANNERS, JSON.stringify(banners)); }
@@ -1070,6 +1223,7 @@
 
     // Switch Tabs
     window.switchTab = function (tabId) {
+      currentTabId = tabId;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabId}`);
       if (target) target.classList.remove('hidden');
@@ -1378,6 +1532,13 @@
         bt.runs += 1;
         if (bw) bw.runsConceded += 1;
         activeMatch.currentOverBalls.push(event);
+      } else if (event === 'LB' || event === 'B') {
+        bt.runs += 1;
+        bt.balls += 1;
+        if (st) st.balls += 1;
+        if (bw) bw.ballsBowled += 1;
+        activeMatch.currentOverBalls.push(event);
+        [activeMatch.strikerId, activeMatch.nonStrikerId] = [activeMatch.nonStrikerId, activeMatch.strikerId];
       } else if (event === 'W') {
         bt.wickets += 1;
         bt.balls += 1;
@@ -1739,6 +1900,7 @@
       document.getElementById('btn-export-top').addEventListener('click', exportJSON);
       document.getElementById('btn-export-json').addEventListener('click', exportJSON);
       document.getElementById('btn-clear-data').addEventListener('click', confirmClearAllData);
+      document.getElementById('btn-sync-now').addEventListener('click', () => pullFromFirebase(true));
 
       document.getElementById('input-import-json').addEventListener('change', e => {
         const file = e.target.files[0];
@@ -1765,6 +1927,10 @@
       document.getElementById('modal-overlay').addEventListener('click', e => {
         if (e.target.id === 'modal-overlay') closeModal();
       });
+
+      // Initial Firebase Sync + auto-poll every 5 seconds for live multi-device viewing
+      pullFromFirebase(false);
+      syncTimer = setInterval(() => pullFromFirebase(false), 5000);
     });
   </script>
 </body>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Damakunda Cricket Club — Live Score & Record Book</title>
   <meta name="theme-color" content="#0f3d2e" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L88 18 L88 50 C88 73 71 89 50 96 C29 89 12 73 12 50 L12 18 Z' fill='%230f3d2e' stroke='%23f59e0b' stroke-width='5'/%3E%3Ccircle cx='50' cy='48' r='18' fill='%23b91c1c' stroke='%23fef08a' stroke-width='2'/%3E%3Ctext x='50' y='80' text-anchor='middle' font-size='16' font-weight='bold' fill='%23f59e0b' font-family='Arial'%3EDCC%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L88 18 L88 50 C88 73 71 89 50 96 C29 89 12 73 12 50 L12 18 Z' fill='%230f3d2e' stroke='%23f59e0b' stroke-width='5'/%3E%3Ccircle cx='50' cy='48' r='18' fill='%23b91c1c' stroke='%23fef08a' stroke-width='2'/%3E%3Ctext x='50' y='80' text-anchor='middle' font-size='16' font-weight='bold' fill='%23f59e0b' font-family='Arial'%3EDCC%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #071912;
@@ -33,7 +33,8 @@
       box-shadow: 0 4px 16px rgba(0,0,0,0.45);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1.5px solid var(--gold); flex-shrink: 0; }
+    .brand img, .brand svg { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .brand img { border: 1.5px solid var(--gold); background: #062118; }
     .brand-text h1 { font-size: 15px; font-weight: 800; color: var(--gold-light); letter-spacing: 0.4px; line-height: 1.1; }
     .brand-text p { font-size: 10.5px; color: var(--muted); }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -163,23 +164,25 @@
 
     /* Cricbuzz-Style Match Card */
     .cb-card {
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
-      cursor: pointer; transition: border-color 0.2s, transform 0.1s;
+      background: #ffffff; color: #1e293b; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 10px; cursor: pointer;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.28); transition: transform 0.1s;
     }
-    .cb-card:active { transform: scale(0.98); border-color: var(--gold); }
-    .cb-meta { font-size: 11px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
-    .cb-team-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; font-size: 14px; font-weight: 700; }
-    .cb-team-name { display: flex; align-items: center; gap: 8px; color: #f8fafc; }
+    .cb-card:active { transform: scale(0.98); }
+    .cb-meta { font-size: 11px; color: #64748b; margin-bottom: 8px; display: flex; justify-content: space-between; font-weight: 600; }
+    .cb-team-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 15px; font-weight: 800; }
+    .cb-team-name { display: flex; align-items: center; gap: 9px; color: #0f172a; }
     .cb-badge {
-      width: 24px; height: 24px; border-radius: 50%; background: var(--gold);
-      color: #062118; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 6px; background: #0f3d2e;
+      color: #fde68a; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
     }
-    .cb-score { font-size: 14px; font-weight: 800; color: var(--gold-light); }
-    .cb-result {
-      font-size: 12px; font-weight: 700; color: #38bdf8; margin-top: 8px;
-      padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08);
+    .cb-badge.b2 { background: #1d4ed8; color: #fff; }
+    .cb-score { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .cb-result { font-size: 12.5px; font-weight: 700; color: #0284c7; margin-top: 6px; }
+    .cb-footer {
+      margin-top: 8px; padding-top: 7px; border-top: 1px solid #e2e8f0;
       display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 800; color: #475569; letter-spacing: 0.4px;
     }
     .sc-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; margin-bottom: 12px; }
     .sc-table th, .sc-table td { padding: 6px 4px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
@@ -251,7 +254,13 @@
   <!-- Header -->
   <header class="header">
     <div class="brand">
-      <img src="logo.png" alt="Damakunda Cricket Club" />
+      <img id="clubLogo" src="logo.png" alt="Damakunda Cricket Club"
+           onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='1000003004.svg';}else{this.style.display='none';document.getElementById('fallbackSvg').style.display='block';}" />
+      <svg id="fallbackSvg" style="display:none;" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <path d="M60 6 L106 22 L106 58 C106 86 86 105 60 114 C34 105 14 86 14 58 L14 22 Z" fill="#0f3d2e" stroke="#f59e0b" stroke-width="5"/>
+        <circle cx="60" cy="50" r="16" fill="#b91c1c" stroke="#fef08a" stroke-width="2"/>
+        <text x="60" y="89" text-anchor="middle" font-size="13" font-weight="900" fill="#f59e0b" font-family="Arial">DCC</text>
+      </svg>
       <div class="brand-text">
         <h1>Damakunda Cricket Club</h1>
         <p>Sonaraithari, Deoghar</p>
@@ -515,9 +524,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const DB_URL = "[https://damakunda-cricket-club-default-rtdb.asia-southeast1.firebasedatabase.app/dccData.json](https://damakunda-cricket-club-default-rtdb.asia-southeast1.firebasedatabase.app/dccData.json)";
-    const STORAGE_KEY = "dcc_club_data_v3";
-    const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%2312382a'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%23f59e0b'/%3E%3Cpath d='M16 68 C16 50 64 50 64 68 Z' fill='%23f59e0b'/%3E%3C/svg%3E";
+    const DB_URL = "https://damakunda-cricket-club-default-rtdb.asia-southeast1.firebasedatabase.app/dccData.json";
+    const STORAGE_KEY = "dcc_club_data_v4";
+    const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%2312382a'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%23f59e0b'/%3E%3Cpath d='M16 68 C16 50 64 50 64 68 Z' fill='%23f59e0b'/%3E%3C/svg%3E";
 
     const DEFAULT_DATA = {
       settings: { adminPin: "1234" },
@@ -532,7 +541,26 @@
         { id: "DCC003", name: "Amit Verma", role: "Bowler", photo: DEFAULT_AVATAR, matches: 11, runs: 88, balls: 74, wickets: 19, fours: 7, sixes: 3 },
         { id: "DCC004", name: "Sintu Rana", role: "All-Rounder", photo: DEFAULT_AVATAR, matches: 9, runs: 196, balls: 148, wickets: 8, fours: 18, sixes: 9 }
       ],
-      matches: []
+      matches: [
+        {
+          id: "M_SAMPLE_1",
+          date: "20/12/2026",
+          teamA: "Damakunda XI",
+          teamB: "Sonaraithari XI",
+          overs: 6,
+          scoreA: "68-3 (6.0)",
+          scoreB: "64-4 (6.0)",
+          result: "Damakunda XI won by 4 runs",
+          batStats: {
+            "DCC001": { runs: 32, balls: 18, fours: 3, sixes: 2 },
+            "DCC002": { runs: 28, balls: 16, fours: 4, sixes: 1 }
+          },
+          bowlStats: {
+            "DCC003": { wickets: 3 },
+            "DCC004": { wickets: 2 }
+          }
+        }
+      ]
     };
 
     let state = loadLocal() || JSON.parse(JSON.stringify(DEFAULT_DATA));
@@ -589,7 +617,7 @@
             settings: remote.settings || DEFAULT_DATA.settings,
             banners: Array.isArray(remote.banners) && remote.banners.length ? remote.banners : DEFAULT_DATA.banners,
             players: Array.isArray(remote.players) ? remote.players : [],
-            matches: Array.isArray(remote.matches) ? remote.matches : []
+            matches: Array.isArray(remote.matches) && remote.matches.length ? remote.matches : DEFAULT_DATA.matches
           };
           saveLocal();
           renderAll();
@@ -1029,25 +1057,26 @@
         <b>${p.wickets||0} W</b></div>`).join("") || `<div class="empty">No data</div>`;
 
       const drawMatch = m => {
-        const shortA = (m.teamA || "TA").slice(0, 2).toUpperCase();
-        const shortB = (m.teamB || "TB").slice(0, 2).toUpperCase();
+        const shortA = (m.teamA || "TA").slice(0, 3).toUpperCase();
+        const shortB = (m.teamB || "TB").slice(0, 3).toUpperCase();
         return `
         <div class="cb-card" onclick="openMatchDetail('${m.id}')">
           <div class="cb-meta">
-            <span>${m.date} • ${m.overs || "-"} Overs</span>
-            <span>Tap for Scorecard ›</span>
+            <span>${m.date} • ${m.overs || "-"} Overs Match</span>
+            <span>Damakunda Ground</span>
           </div>
           <div class="cb-team-row">
             <div class="cb-team-name"><span class="cb-badge">${shortA}</span><span>${m.teamA}</span></div>
             <div class="cb-score">${m.scoreA}</div>
           </div>
           <div class="cb-team-row">
-            <div class="cb-team-name"><span class="cb-badge" style="background:#38bdf8;">${shortB}</span><span>${m.teamB}</span></div>
+            <div class="cb-team-name"><span class="cb-badge b2">${shortB}</span><span>${m.teamB}</span></div>
             <div class="cb-score">${m.scoreB}</div>
           </div>
-          <div class="cb-result">
-            <span>${m.result}</span>
-            ${isAdmin ? `<button class="btn btn-red btn-sm" onclick="event.stopPropagation(); deleteMatch('${m.id}')">🗑️</button>` : ""}
+          <div class="cb-result">${m.result}</div>
+          <div class="cb-footer">
+            <span>TAP FOR FULL SCORECARD ›</span>
+            ${isAdmin ? `<button class="btn btn-red btn-sm" onclick="event.stopPropagation(); deleteMatch('${m.id}')">🗑️ Delete</button>` : ""}
           </div>
         </div>`;
       };

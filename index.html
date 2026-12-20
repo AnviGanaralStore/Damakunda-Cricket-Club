@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Damakunda Cricket Club — Live Score & Record Book</title>
   <meta name="theme-color" content="#0f3d2e" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L88 18 L88 50 C88 73 71 89 50 96 C29 89 12 73 12 50 L12 18 Z' fill='%230f3d2e' stroke='%23f59e0b' stroke-width='5'/%3E%3Ccircle cx='50' cy='48' r='18' fill='%23b91c1c' stroke='%23fef08a' stroke-width='2'/%3E%3Ctext x='50' y='80' text-anchor='middle' font-size='16' font-weight='bold' fill='%23f59e0b' font-family='Arial'%3EDCC%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L88 18 L88 50 C88 73 71 89 50 96 C29 89 12 73 12 50 L12 18 Z' fill='%230f3d2e' stroke='%23f59e0b' stroke-width='5'/%3E%3Ccircle cx='50' cy='48' r='18' fill='%23b91c1c' stroke='%23fef08a' stroke-width='2'/%3E%3Ctext x='50' y='80' text-anchor='middle' font-size='16' font-weight='bold' fill='%23f59e0b' font-family='Arial'%3EDCC%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #071912;
@@ -33,7 +33,7 @@
       box-shadow: 0 4px 16px rgba(0,0,0,0.45);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand svg { width: 40px; height: 40px; flex-shrink: 0; }
+    .brand img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1.5px solid var(--gold); flex-shrink: 0; }
     .brand-text h1 { font-size: 15px; font-weight: 800; color: var(--gold-light); letter-spacing: 0.4px; line-height: 1.1; }
     .brand-text p { font-size: 10.5px; color: var(--muted); }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -161,6 +161,31 @@
       background: var(--gold); padding: 1px 6px; border-radius: 5px; margin-left: 4px;
     }
 
+    /* Cricbuzz-Style Match Card */
+    .cb-card {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+      cursor: pointer; transition: border-color 0.2s, transform 0.1s;
+    }
+    .cb-card:active { transform: scale(0.98); border-color: var(--gold); }
+    .cb-meta { font-size: 11px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .cb-team-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; font-size: 14px; font-weight: 700; }
+    .cb-team-name { display: flex; align-items: center; gap: 8px; color: #f8fafc; }
+    .cb-badge {
+      width: 24px; height: 24px; border-radius: 50%; background: var(--gold);
+      color: #062118; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .cb-score { font-size: 14px; font-weight: 800; color: var(--gold-light); }
+    .cb-result {
+      font-size: 12px; font-weight: 700; color: #38bdf8; margin-top: 8px;
+      padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sc-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; margin-bottom: 12px; }
+    .sc-table th, .sc-table td { padding: 6px 4px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .sc-table th { color: var(--gold); font-weight: 700; }
+    .sc-table td:not(:first-child), .sc-table th:not(:first-child) { text-align: right; }
+
     /* Scoring Keypad */
     .scoreboard {
       background: linear-gradient(135deg, #062118, #14532d);
@@ -226,8 +251,7 @@
   <!-- Header -->
   <header class="header">
     <div class="brand">
-            <img src="logo.png" alt="Damakunda Cricket Club" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1.5px solid #f59e0b;" />
-
+      <img src="logo.png" alt="Damakunda Cricket Club" />
       <div class="brand-text">
         <h1>Damakunda Cricket Club</h1>
         <p>Sonaraithari, Deoghar</p>
@@ -298,7 +322,6 @@
           </div>
         </div>
 
-        <!-- Quick Add by Player ID -->
         <label>Add Player to Team A (Enter ID e.g. DCC001)</label>
         <div style="display:flex;gap:6px;margin-bottom:8px;">
           <input id="idInputA" placeholder="DCC001" style="margin:0;text-transform:uppercase;" />
@@ -468,6 +491,17 @@
     </div>
   </div>
 
+  <!-- Modal: Full Match Scorecard -->
+  <div class="modal-bg" id="matchDetailModal">
+    <div class="modal">
+      <div class="card-title">
+        <span id="mdTitle">Match Details</span>
+        <button class="btn btn-dark btn-sm" onclick="closeModal('matchDetailModal')">✕</button>
+      </div>
+      <div id="mdBody"></div>
+    </div>
+  </div>
+
   <!-- Modal: Admin PIN -->
   <div class="modal-bg" id="pinModal">
     <div class="modal">
@@ -481,9 +515,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const DB_URL = "https://damakunda-cricket-club-default-rtdb.asia-southeast1.firebasedatabase.app/dccData.json";
+    const DB_URL = "[https://damakunda-cricket-club-default-rtdb.asia-southeast1.firebasedatabase.app/dccData.json](https://damakunda-cricket-club-default-rtdb.asia-southeast1.firebasedatabase.app/dccData.json)";
     const STORAGE_KEY = "dcc_club_data_v3";
-    const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%2312382a'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%23f59e0b'/%3E%3Cpath d='M16 68 C16 50 64 50 64 68 Z' fill='%23f59e0b'/%3E%3C/svg%3E";
+    const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%2312382a'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%23f59e0b'/%3E%3Cpath d='M16 68 C16 50 64 50 64 68 Z' fill='%23f59e0b'/%3E%3C/svg%3E";
 
     const DEFAULT_DATA = {
       settings: { adminPin: "1234" },
@@ -732,7 +766,7 @@
           document.getElementById("pSixes").value = p.sixes || 0;
         } else {
           document.getElementById("playerModalTitle").textContent = "Add Player (" + generateNextId() + ")";
-          ["pName"].forEach(id => document.getElementById(id).value = "");
+          document.getElementById("pName").value = "";
           ["pMatches","pRuns","pBalls","pWickets","pFours","pSixes"].forEach(id => document.getElementById(id).value = 0);
         }
         openModal("playerModal");
@@ -805,12 +839,12 @@
       renderSetupTeams();
     }
     function renderSetupTeams() {
-      const draw = (arr, t) => arr.map(id => {
+      const draw = arr => arr.map(id => {
         const p = state.players.find(x => x.id === id);
         return `<span class="badge-btn" style="margin:2px;">${p ? p.name : id} (${id})</span>`;
       }).join("") || `<span style="font-size:11px;color:var(--muted);">No players added yet</span>`;
-      document.getElementById("teamAList").innerHTML = draw(setupTeamA, "A");
-      document.getElementById("teamBList").innerHTML = draw(setupTeamB, "B");
+      document.getElementById("teamAList").innerHTML = draw(setupTeamA);
+      document.getElementById("teamBList").innerHTML = draw(setupTeamB);
     }
     function startLiveMatch() {
       const tA = document.getElementById("teamAName").value.trim() || "Team A";
@@ -915,7 +949,6 @@
     }
     function endAndSaveMatch() {
       if (!confirm("End match & save records to Dashboard?")) return;
-      // Update player lifetime career stats
       const played = new Set([...liveMatch.playersA, ...liveMatch.playersB]);
       played.forEach(pid => {
         const p = state.players.find(x => x.id === pid);
@@ -934,16 +967,19 @@
       const r1 = liveMatch.inn1.runs, r2 = liveMatch.inn2.runs;
       const summary = liveMatch.target
         ? (r2 >= liveMatch.target ? `${liveMatch.teamB} won` : `${liveMatch.teamA} won by ${liveMatch.target - 1 - r2} runs`)
-        : `${liveMatch.teamA} scored ${r1}/${liveMatch.inn1.wickets}`;
+        : `${liveMatch.teamA} scored ${r1}-${liveMatch.inn1.wickets}`;
 
       state.matches.unshift({
         id: "M" + Date.now(),
         date: liveMatch.date,
         teamA: liveMatch.teamA,
         teamB: liveMatch.teamB,
-        scoreA: `${liveMatch.inn1.runs}/${liveMatch.inn1.wickets} (${Math.floor(liveMatch.inn1.balls/6)}.${liveMatch.inn1.balls%6})`,
-        scoreB: liveMatch.target ? `${liveMatch.inn2.runs}/${liveMatch.inn2.wickets} (${Math.floor(liveMatch.inn2.balls/6)}.${liveMatch.inn2.balls%6})` : "-",
-        result: summary
+        overs: liveMatch.overs,
+        scoreA: `${liveMatch.inn1.runs}-${liveMatch.inn1.wickets} (${Math.floor(liveMatch.inn1.balls/6)}.${liveMatch.inn1.balls%6})`,
+        scoreB: liveMatch.target ? `${liveMatch.inn2.runs}-${liveMatch.inn2.wickets} (${Math.floor(liveMatch.inn2.balls/6)}.${liveMatch.inn2.balls%6})` : "-",
+        result: summary,
+        batStats: liveMatch.batStats || {},
+        bowlStats: liveMatch.bowlStats || {}
       });
       liveMatch = null;
       document.getElementById("matchSetupCard").style.display = "block";
@@ -992,19 +1028,70 @@
         <div class="item-info"><h4>${p.name} <span class="id-chip">${p.id}</span></h4><p>Matches: ${p.matches||0}</p></div></div>
         <b>${p.wickets||0} W</b></div>`).join("") || `<div class="empty">No data</div>`;
 
-      const drawMatch = m => `
-        <div class="item-row">
-          <div class="item-info">
-            <h4>${m.teamA} vs ${m.teamB}</h4>
-            <p>${m.date} • ${m.scoreA} | ${m.scoreB}</p>
-            <p style="color:var(--gold-light);font-weight:700;">${m.result}</p>
+      const drawMatch = m => {
+        const shortA = (m.teamA || "TA").slice(0, 2).toUpperCase();
+        const shortB = (m.teamB || "TB").slice(0, 2).toUpperCase();
+        return `
+        <div class="cb-card" onclick="openMatchDetail('${m.id}')">
+          <div class="cb-meta">
+            <span>${m.date} • ${m.overs || "-"} Overs</span>
+            <span>Tap for Scorecard ›</span>
           </div>
-          ${isAdmin ? `<button class="btn btn-red btn-sm" onclick="deleteMatch('${m.id}')">🗑️</button>` : ""}
+          <div class="cb-team-row">
+            <div class="cb-team-name"><span class="cb-badge">${shortA}</span><span>${m.teamA}</span></div>
+            <div class="cb-score">${m.scoreA}</div>
+          </div>
+          <div class="cb-team-row">
+            <div class="cb-team-name"><span class="cb-badge" style="background:#38bdf8;">${shortB}</span><span>${m.teamB}</span></div>
+            <div class="cb-score">${m.scoreB}</div>
+          </div>
+          <div class="cb-result">
+            <span>${m.result}</span>
+            ${isAdmin ? `<button class="btn btn-red btn-sm" onclick="event.stopPropagation(); deleteMatch('${m.id}')">🗑️</button>` : ""}
+          </div>
         </div>`;
+      };
 
       document.getElementById("recentMatchesList").innerHTML = state.matches.slice(0, 3).map(drawMatch).join("") || `<div class="empty">No matches recorded yet.</div>`;
       document.getElementById("matchHistoryList").innerHTML = state.matches.map(drawMatch).join("") || `<div class="empty">No matches recorded yet.</div>`;
     }
+
+    function openMatchDetail(id) {
+      const m = state.matches.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById("mdTitle").textContent = `${m.teamA} vs ${m.teamB}`;
+      const batRows = Object.entries(m.batStats || {}).map(([pid, s]) => {
+        const p = state.players.find(x => x.id === pid);
+        const sr = s.balls ? ((s.runs / s.balls) * 100).toFixed(0) : "0";
+        return `<tr><td>${p ? p.name : pid}</td><td><b>${s.runs}</b></td><td>${s.balls}</td><td>${s.fours||0}</td><td>${s.sixes||0}</td><td>${sr}</td></tr>`;
+      }).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No batting details saved</td></tr>`;
+
+      const bowlRows = Object.entries(m.bowlStats || {}).filter(([, b]) => b.wickets > 0).map(([pid, b]) => {
+        const p = state.players.find(x => x.id === pid);
+        return `<tr><td>${p ? p.name : pid}</td><td><b>${b.wickets} W</b></td></tr>`;
+      }).join("") || `<tr><td colspan="2" style="text-align:center;color:var(--muted);">No wickets recorded</td></tr>`;
+
+      document.getElementById("mdBody").innerHTML = `
+        <div style="background:var(--card-2);padding:10px;border-radius:10px;margin-bottom:12px;">
+          <div style="font-size:11px;color:var(--muted);">${m.date} • ${m.overs || "-"} Overs</div>
+          <div style="font-size:14px;font-weight:800;margin-top:4px;">${m.teamA}: <span style="color:var(--gold-light);">${m.scoreA}</span></div>
+          <div style="font-size:14px;font-weight:800;">${m.teamB}: <span style="color:var(--gold-light);">${m.scoreB}</span></div>
+          <div style="font-size:12.5px;color:#38bdf8;font-weight:700;margin-top:4px;">${m.result}</div>
+        </div>
+        <h4 style="font-size:13px;color:var(--gold-light);">🏏 Batting Scorecard</h4>
+        <table class="sc-table">
+          <thead><tr><th>Batsman</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
+          <tbody>${batRows}</tbody>
+        </table>
+        <h4 style="font-size:13px;color:var(--gold-light);">🎯 Bowling Wickets</h4>
+        <table class="sc-table">
+          <thead><tr><th>Bowler</th><th>Wickets</th></tr></thead>
+          <tbody>${bowlRows}</tbody>
+        </table>
+      `;
+      openModal("matchDetailModal");
+    }
+
     function deleteMatch(id) {
       requireAdmin(() => {
         if (!confirm("Delete this match record?")) return;

@@ -13,7 +13,7 @@
   <link rel="canonical" href="https://anviganaralstore.github.io/Damakunda-Cricket-Club/" />
 
   <meta property="og:title" content="Damakunda Cricket Club — Live Score & Record Book" />
-  <meta property="og:description" content="Live ball-by-ball score, match history, players stats, Orange Cap & Purple Cap dekhein." />
+  <meta property="og:description" content="Live ball-by-ball score, voice commentary, match history, players stats, Orange Cap & Purple Cap dekhein." />
   <meta property="og:url" content="https://anviganaralstore.github.io/Damakunda-Cricket-Club/" />
   <meta property="og:image" content="https://anviganaralstore.github.io/Damakunda-Cricket-Club/logo.png" />
   <meta property="og:type" content="website" />
@@ -152,6 +152,21 @@
     .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
+    /* Mic Button Pulse */
+    .mic-btn {
+      background: #e11d48; color: #fff; border: none; border-radius: 10px;
+      padding: 0 12px; min-height: 44px; font-size: 13px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+    }
+    .mic-btn.listening {
+      background: #22c55e; color: #052e16;
+      animation: micPulse 1s infinite;
+    }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+    }
+
     /* Inputs */
     .std-field { margin-bottom: 12px; }
     label {
@@ -206,25 +221,13 @@
     }
     .cb-meta { font-size: 11px; color: #64748b; margin-bottom: 8px; display: flex; justify-content: space-between; font-weight: 600; }
     .cb-team-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 15px; font-weight: 800; }
-    .cb-team-name { display: flex; align-items: center; gap: 9px; color: #0f172a; }
-    .cb-badge {
-      width: 26px; height: 26px; border-radius: 6px; background: #0f3d2e;
-      color: #fde68a; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
-    }
-    .cb-badge.b2 { background: #1d4ed8; color: #fff; }
-    .cb-score { font-size: 15px; font-weight: 800; color: #0f172a; }
     .cb-result { font-size: 12.5px; font-weight: 700; color: #0284c7; margin-top: 6px; }
-    .cb-footer {
-      margin-top: 8px; padding-top: 7px; border-top: 1px solid #e2e8f0;
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; font-weight: 800; color: #475569;
-    }
     .sc-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; margin-bottom: 10px; }
     .sc-table th, .sc-table td { padding: 6px 4px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
     .sc-table th { color: var(--gold); font-weight: 700; }
     .sc-table td:not(:first-child), .sc-table th:not(:first-child) { text-align: right; }
 
-    /* Cricbuzz Live Scoreboard & Editable Ball-by-Ball */
+    /* Scoreboard & Editable Ball-by-Ball Commentary */
     .scoreboard {
       background: linear-gradient(135deg, #062118, #14532d);
       border: 2px solid var(--gold); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 12px;
@@ -235,6 +238,27 @@
       background: rgba(0,0,0,0.3); border-radius: 10px; padding: 8px 10px;
       margin-top: 10px; display: flex; justify-content: space-between; font-size: 12px; text-align: left;
     }
+    .comm-input-row {
+      display: flex; gap: 6px; align-items: center; margin-top: 6px; margin-bottom: 8px;
+    }
+    .comm-input-row input { margin-bottom: 0; flex: 1; }
+    .comm-item {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 12.5px; line-height: 1.4; cursor: pointer;
+    }
+    .comm-item:hover { background: rgba(255,255,255,0.05); }
+    .comm-ov { font-weight: 800; color: var(--gold); min-width: 34px; font-size: 12px; }
+    .comm-badge {
+      min-width: 28px; height: 24px; border-radius: 6px; font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.16); color: #fff; flex-shrink: 0;
+    }
+    .comm-badge.w { background: #dc2626; }
+    .comm-badge.b4 { background: #2563eb; }
+    .comm-badge.b6 { background: #7c3aed; }
+    .comm-badge.ex { background: #b45309; }
+
     .over-group {
       background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.1);
       border-radius: 10px; padding: 8px 10px; margin-bottom: 8px;
@@ -248,15 +272,14 @@
       min-width: 34px; height: 34px; border-radius: 50%; font-size: 12px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center;
       background: rgba(255,255,255,0.15); color: #fff; cursor: pointer;
-      border: 1.5px solid rgba(255,255,255,0.25); transition: transform 0.1s;
+      border: 1.5px solid rgba(255,255,255,0.25);
     }
-    .ball-pill:active { transform: scale(0.9); }
     .ball-pill.w { background: #dc2626; border-color: #fca5a5; }
     .ball-pill.b4 { background: #2563eb; border-color: #93c5fd; }
     .ball-pill.b6 { background: #7c3aed; border-color: #d8b4fe; }
     .ball-pill.ex { background: #b45309; border-color: #fde68a; }
 
-    .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
     .key-btn {
       padding: 13px 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15);
       background: var(--card-2); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
@@ -291,7 +314,7 @@
     }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
-    .empty { text-align: center; color: var(--muted); font-size: 12.5px; padding: 18px 8px; }
+    .empty { text-align: center; color: var(--muted); font-size: 12.5px; padding: 16px 8px; }
 
     /* Success Popup */
     .success-overlay {
@@ -458,6 +481,17 @@
             </div>
           </div>
 
+          <!-- Voice Commentary Input Bar -->
+          <label>🎤 Live Commentary (माइक दबाकर बोलें या लिखें — Hindi / English)</label>
+          <div class="comm-input-row">
+            <select id="voiceLang" style="width:74px;min-height:44px;margin:0;padding:4px 6px;font-size:12px;">
+              <option value="hi-IN">HI</option>
+              <option value="en-IN">EN</option>
+            </select>
+            <input id="commInput" placeholder="जैसे: मिड-विकेट के ऊपर से शानदार छक्का!" />
+            <button id="mainMicBtn" class="mic-btn" type="button" onclick="startVoiceInput('commInput', 'mainMicBtn')">🎤 बोलें</button>
+          </div>
+
           <div class="keypad">
             <button class="key-btn" onclick="scoreBall(0)">0</button>
             <button class="key-btn" onclick="scoreBall(1)">1</button>
@@ -479,13 +513,22 @@
           </div>
         </div>
 
-        <!-- Over-by-Over Ball Log (Tap any ball to Edit!) -->
+        <!-- Over-by-Over Ball View (Tap any ball to Edit) -->
         <div class="card">
           <div class="card-title">
             <span>Ball-by-Ball (Over View)</span>
             <span style="font-size:10.5px;color:var(--muted);font-weight:600;">किसी भी बॉल पर टैप करके एडिट करें</span>
           </div>
           <div id="overByOverLog"></div>
+        </div>
+
+        <!-- Live Commentary Feed -->
+        <div class="card">
+          <div class="card-title">
+            <span>🎙️ Live Commentary Feed</span>
+            <span style="font-size:10.5px;color:var(--muted);font-weight:600;">टैप करके कमेंट्री बदलें</span>
+          </div>
+          <div id="liveCommentaryFeed"></div>
         </div>
       </div>
     </section>
@@ -555,16 +598,13 @@
     <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span class="ico">⚙️</span>Backup</button>
   </nav>
 
-  <!-- Modal: Edit Specific Ball -->
+  <!-- Modal: Edit Specific Ball & Commentary -->
   <div class="modal-bg" id="editBallModal">
     <div class="modal">
       <div class="card-title">
         <span id="ebTitle">Edit Ball</span>
         <button class="btn btn-dark btn-sm" onclick="closeModal('editBallModal')">✕</button>
       </div>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
-        गेंद का नतीजा बदलें (जैसे 4 को 6 या W बनायें) या खिलाड़ी बदलें:
-      </p>
       <div class="std-field">
         <label>Ball Outcome (नया नतीजा)</label>
         <select id="ebValue">
@@ -589,6 +629,13 @@
         <label>Bowler</label>
         <select id="ebBowler"></select>
       </div>
+      <div class="std-field">
+        <label>🎤 Commentary (बॉल के बारे में बोलें या लिखें)</label>
+        <div class="comm-input-row">
+          <input id="ebComm" placeholder="e.g. लॉन्ग-ऑन के ऊपर से लंबा छक्का!" />
+          <button id="editMicBtn" class="mic-btn" type="button" onclick="startVoiceInput('ebComm', 'editMicBtn')">🎤</button>
+        </div>
+      </div>
       <div class="grid-2">
         <button class="btn btn-gold" onclick="saveEditedBall()">💾 Save Changes</button>
         <button class="btn btn-red" onclick="deleteEditedBall()">🗑️ Delete Ball</button>
@@ -596,16 +643,13 @@
     </div>
   </div>
 
-  <!-- Modal: Live Match Add / Edit Players (Gali Cricket 7-7 Flex) -->
+  <!-- Modal: Live Match Add / Edit Players -->
   <div class="modal-bg" id="liveSquadModal">
     <div class="modal">
       <div class="card-title">
         <span>👥 Manage Match Players</span>
         <button class="btn btn-dark btn-sm" onclick="closeModal('liveSquadModal')">✕</button>
       </div>
-      <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">
-        मैच के बीच में कोई भी नया खिलाड़ी जोड़ें (7-7 या कितने भी प्लेयर)।
-      </p>
       <div class="std-field">
         <label>Add Existing or New Player Name</label>
         <div style="display:flex;gap:6px;">
@@ -617,7 +661,6 @@
         </div>
       </div>
       <button class="btn btn-green btn-block" style="margin-bottom:12px;" onclick="addPlayerDuringLiveMatch()">+ Add to Match</button>
-      <div style="font-size:12px;font-weight:700;color:var(--gold-light);margin-bottom:6px;">Playing Now (Tap ✏️ to Edit Name/Role):</div>
       <div id="lsCurrentPlayers"></div>
     </div>
   </div>
@@ -628,7 +671,7 @@
       <div class="card-title"><span id="playerModalTitle">Add Player</span><button class="btn btn-dark btn-sm" onclick="closeModal('playerModal')">✕</button></div>
       <input type="hidden" id="editPlayerId" />
       <div class="std-field"><label>Player Name *</label><input id="pName" placeholder="Enter Player Name" /></div>
-      <div class="std-field"><label>Age</label><input id="pAge" type="number" min="5" max="80" placeholder="Enter Age (Optional)" /></div>
+      <div class="std-field"><label>Age</label><input id="pAge" type="number" min="5" max="80" placeholder="Enter Age" /></div>
       <div class="std-field"><label>WhatsApp Number (10-digit)</label><input id="pPhone" type="tel" maxlength="10" placeholder="e.g. 9876543210" /></div>
       <div class="std-field">
         <label>Player Type (Role) *</label>
@@ -655,11 +698,9 @@
     <div class="modal">
       <div class="card-title">📲 Send Match WhatsApp Alert <button class="btn btn-dark btn-sm" onclick="closeModal('waModal')">✕</button></div>
       <div style="background:#061c14;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px;">
-        <div style="font-size:11px;color:var(--gold);font-weight:800;margin-bottom:4px;">MESSAGE PREVIEW:</div>
         <pre id="waPreview" style="white-space:pre-wrap;font-size:12px;color:#e2e8f0;font-family:inherit;line-height:1.45;"></pre>
       </div>
-      <button class="btn btn-wa btn-block" style="margin-bottom:12px;" onclick="sendWaToGroup()">📢 Send to WhatsApp Group</button>
-      <div id="waPlayersList"></div>
+      <button class="btn btn-wa btn-block" onclick="sendWaToGroup()">📢 Send to WhatsApp Group</button>
     </div>
   </div>
 
@@ -718,8 +759,8 @@
     const DEFAULT_DATA = {
       settings: { adminPin: "1234" },
       banners: [
-        { id: "b1", badge: "LIVE UPDATES", title: "Damakunda Cricket Club Official Record Book", subtitle: "Every match, Player ID, photo & lifetime stats saved online.", theme: "linear-gradient(135deg,#0f3d2e,#047857)" },
-        { id: "b2", badge: "NEXT MATCH", title: "Sunday Morning League — 6:30 AM", subtitle: "Tap any ball during live match to edit 4, 6, Wicket!", theme: "linear-gradient(135deg,#7c2d12,#d97706)" }
+        { id: "b1", badge: "LIVE UPDATES", title: "Damakunda Cricket Club Official Record Book", subtitle: "Live voice commentary, Player ID & lifetime stats.", theme: "linear-gradient(135deg,#0f3d2e,#047857)" },
+        { id: "b2", badge: "NEXT MATCH", title: "Sunday Morning League — 6:30 AM", subtitle: "Tap any ball to edit 4, 6, Wicket & Commentary!", theme: "linear-gradient(135deg,#7c2d12,#d97706)" }
       ],
       players: [
         { id: "DCC001", name: "Nivas Rana", age: 26, phone: "", role: "All-Rounder", photo: DEFAULT_AVATAR, matches: 12, runs: 284, balls: 192, wickets: 14, fours: 26, sixes: 11 },
@@ -754,6 +795,71 @@
       successTimer = setTimeout(() => el.classList.remove("show"), 1800);
     }
     function closeSuccessPopup() { clearTimeout(successTimer); document.getElementById("successOverlay").classList.remove("show"); }
+
+    // ====== VOICE COMMENTARY (Android 10/11+ Chrome/WebView compatible) ======
+    let activeRecognition = null;
+    function startVoiceInput(inputId, btnId) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert("इस ब्राउज़र/मोबाइल में Voice Typing सपोर्ट नहीं है। कृपया Google Chrome इस्तेमाल करें या कीबोर्ड के माइक से बोलें।");
+        return;
+      }
+      if (activeRecognition) {
+        try { activeRecognition.stop(); } catch {}
+      }
+      const btn = document.getElementById(btnId);
+      const input = document.getElementById(inputId);
+      const lang = (document.getElementById("voiceLang") && document.getElementById("voiceLang").value) || "hi-IN";
+
+      const recognition = new SpeechRec();
+      activeRecognition = recognition;
+      recognition.lang = lang;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        btn.classList.add("listening");
+        btn.textContent = "🎙️ सुन रहा...";
+      };
+      recognition.onresult = (event) => {
+        const text = event.results[0][0].transcript;
+        input.value = input.value ? (input.value + " " + text) : text;
+      };
+      recognition.onerror = (event) => {
+        if (event.error === "not-allowed") alert("कृपया ब्राउज़र सेटिंग में Microphone (माइक) की अनुमति दें।");
+      };
+      recognition.onend = () => {
+        btn.classList.remove("listening");
+        btn.textContent = btnId === "mainMicBtn" ? "🎤 बोलें" : "🎤";
+        activeRecognition = null;
+      };
+      try { recognition.start(); } catch { btn.classList.remove("listening"); }
+    }
+
+    function autoCommentaryText(val, sName, bName) {
+      const lang = (document.getElementById("voiceLang") && document.getElementById("voiceLang").value) || "hi-IN";
+      if (lang === "hi-IN") {
+        if (val === 6) return `${bName} से ${sName} को — SIX! शानदार छक्का!`;
+        if (val === 4) return `${bName} से ${sName} को — FOUR! बढ़िया चौका!`;
+        if (val === "W") return `${bName} से ${sName} को — OUT! बड़ा विकेट गिरा!`;
+        if (val === "WD") return `${bName} की तरफ से वाइड बॉल (1 अतिरिक्त रन)।`;
+        if (val === "NB") return `NO BALL! ${bName} की गलती, फ्री हिट।`;
+        if (val === "LB") return `लेग बाय का 1 रन।`;
+        if (val === "B") return `बाय का 1 रन।`;
+        if (val === 0) return `${bName} की अच्छी डॉट बॉल, कोई रन नहीं।`;
+        return `${sName} ने ${val} रन लिया।`;
+      } else {
+        if (val === 6) return `${bName} to ${sName}, SIX! Massive hit!`;
+        if (val === 4) return `${bName} to ${sName}, FOUR! Cracked to the boundary!`;
+        if (val === "W") return `${bName} to ${sName}, OUT! Big wicket!`;
+        if (val === "WD") return `Wide ball from ${bName}.`;
+        if (val === "NB") return `No ball from ${bName}!`;
+        if (val === "LB") return `Leg bye, 1 run.`;
+        if (val === "B") return `Bye, 1 run.`;
+        if (val === 0) return `${bName} to ${sName}, dot ball.`;
+        return `${sName} takes ${val} run(s).`;
+      }
+    }
 
     function shareApp() {
       const text = `🏏 Damakunda Cricket Club Live Score & Record Book!\n${APP_URL}`;
@@ -1000,7 +1106,7 @@
       const q = input.value.trim().toLowerCase();
       if (!q) return;
       const p = state.players.find(x => x.id.toLowerCase() === q || x.name.toLowerCase().includes(q));
-      if (!p) return alert("Player nahi mila! Players tab se add karein.");
+      if (!p) return alert("Player nahi mila!");
       selectTeamPlayer(team, p.id);
     }
     function removeTeamPlayer(team, pid) {
@@ -1012,26 +1118,21 @@
       const draw = (team, arr) => arr.map(id => {
         const p = state.players.find(x => x.id === id);
         return `<span class="badge-btn" style="margin:2px;">${p ? p.name : id} <b onclick="removeTeamPlayer('${team}','${id}')" style="color:#fca5a5;margin-left:4px;cursor:pointer;">✕</b></span>`;
-      }).join("") || `<span style="font-size:11px;color:var(--muted);">No players added (all players auto-selected)</span>`;
+      }).join("") || `<span style="font-size:11px;color:var(--muted);">All players auto-selected</span>`;
       document.getElementById("teamAList").innerHTML = draw("A", setupTeamA);
       document.getElementById("teamBList").innerHTML = draw("B", setupTeamB);
     }
 
-    // WhatsApp
-    function buildMatchMessage(playerName = "") {
+    function buildMatchMessage() {
       const tA = document.getElementById("teamAName").value.trim() || "Damakunda XI";
       const tB = document.getElementById("teamBName").value.trim() || "Sonaraithari XI";
       const overs = document.getElementById("matchOvers").value || "6";
-      const greet = playerName ? `Namaste *${playerName}* bhai! 🙏\n` : "";
-      return `🏏 *DAMAKUNDA CRICKET CLUB* 🏏\n${greet}🔥 *${tA}* 🆚 *${tB}* (${overs} Overs)\n📲 Live Score: ${APP_URL}`;
+      return `🏏 *DAMAKUNDA CRICKET CLUB* 🏏\n🔥 *${tA}* 🆚 *${tB}* (${overs} Overs)\n📲 Live Score: ${APP_URL}`;
     }
-    function openWaNotifyModal() {
-      document.getElementById("waPreview").textContent = buildMatchMessage();
-      openModal("waModal");
-    }
+    function openWaNotifyModal() { document.getElementById("waPreview").textContent = buildMatchMessage(); openModal("waModal"); }
     function sendWaToGroup() { window.open(`https://wa.me/?text=${encodeURIComponent(buildMatchMessage())}`, "_blank"); }
 
-    // ====== CRICBUZZ LIVE SCORING + BALL-BY-BALL RECALCULATE & EDIT ======
+    // ====== LIVE SCORING + BALL-BY-BALL RECALCULATION & COMMENTARY ======
     function currentInn() { return liveMatch.inning === 1 ? liveMatch.inn1 : liveMatch.inn2; }
 
     function recalculateMatchStats() {
@@ -1039,45 +1140,32 @@
         inn.runs = 0; inn.wickets = 0; inn.balls = 0;
         inn.log.forEach(b => {
           const val = b.val;
-          if (val === "WD" || val === "NB") {
-            inn.runs += 1; b.isLegal = false;
-          } else if (val === "W") {
-            inn.wickets += 1; inn.balls += 1; b.isLegal = true;
-          } else if (val === "LB" || val === "B") {
-            inn.runs += 1; inn.balls += 1; b.isLegal = true;
-          } else {
-            inn.runs += Number(val); inn.balls += 1; b.isLegal = true;
-          }
+          if (val === "WD" || val === "NB") { inn.runs += 1; b.isLegal = false; }
+          else if (val === "W") { inn.wickets += 1; inn.balls += 1; b.isLegal = true; }
+          else if (val === "LB" || val === "B") { inn.runs += 1; inn.balls += 1; b.isLegal = true; }
+          else { inn.runs += Number(val); inn.balls += 1; b.isLegal = true; }
         });
       };
-      calcInn(liveMatch.inn1);
-      calcInn(liveMatch.inn2);
+      calcInn(liveMatch.inn1); calcInn(liveMatch.inn2);
       if (liveMatch.inning === 2) liveMatch.target = liveMatch.inn1.runs + 1;
 
-      liveMatch.batStats = {};
-      liveMatch.bowlStats = {};
+      liveMatch.batStats = {}; liveMatch.bowlStats = {};
       const processLog = (log) => {
         log.forEach(b => {
           if (!liveMatch.batStats[b.sId]) liveMatch.batStats[b.sId] = { runs: 0, balls: 0, fours: 0, sixes: 0 };
           if (!liveMatch.bowlStats[b.bId]) liveMatch.bowlStats[b.bId] = { wickets: 0, runs: 0, balls: 0 };
-          const bs = liveMatch.batStats[b.sId];
-          const bl = liveMatch.bowlStats[b.bId];
-          if (b.val === "WD" || b.val === "NB") {
-            bl.runs += 1;
-          } else if (b.val === "W") {
-            bs.balls += 1; bl.balls += 1; bl.wickets += 1;
-          } else if (b.val === "LB" || b.val === "B") {
-            bs.balls += 1; bl.balls += 1;
-          } else {
+          const bs = liveMatch.batStats[b.sId], bl = liveMatch.bowlStats[b.bId];
+          if (b.val === "WD" || b.val === "NB") bl.runs += 1;
+          else if (b.val === "W") { bs.balls += 1; bl.balls += 1; bl.wickets += 1; }
+          else if (b.val === "LB" || b.val === "B") { bs.balls += 1; bl.balls += 1; }
+          else {
             const r = Number(b.val);
             bs.runs += r; bs.balls += 1; bl.runs += r; bl.balls += 1;
-            if (r === 4) bs.fours += 1;
-            if (r === 6) bs.sixes += 1;
+            if (r === 4) bs.fours += 1; if (r === 6) bs.sixes += 1;
           }
         });
       };
-      processLog(liveMatch.inn1.log);
-      processLog(liveMatch.inn2.log);
+      processLog(liveMatch.inn1.log); processLog(liveMatch.inn2.log);
     }
 
     function startLiveMatch() {
@@ -1122,36 +1210,36 @@
       const inn = currentInn();
       const sId = document.getElementById("strikerSelect").value;
       const bId = document.getElementById("bowlerSelect").value;
-      inn.log.push({ val, sId, bId, isLegal: (val !== "WD" && val !== "NB") });
+      const sObj = state.players.find(x => x.id === sId);
+      const bObj = state.players.find(x => x.id === bId);
+      const customNote = document.getElementById("commInput").value.trim();
+      const comm = customNote || autoCommentaryText(val, sObj ? sObj.name : sId, bObj ? bObj.name : bId);
+      document.getElementById("commInput").value = "";
+
+      inn.log.push({ val, sId, bId, comm, isLegal: (val !== "WD" && val !== "NB") });
       recalculateMatchStats();
       renderLiveScoreboard();
     }
 
     function undoBall() {
-      const inn = currentInn();
-      if (!inn.log.length) return;
-      inn.log.pop();
-      recalculateMatchStats();
-      renderLiveScoreboard();
+      const inn = currentInn(); if (!inn.log.length) return;
+      inn.log.pop(); recalculateMatchStats(); renderLiveScoreboard();
     }
 
     function switchInnings() {
       if (liveMatch.inning === 2) return;
-      liveMatch.target = liveMatch.inn1.runs + 1;
-      liveMatch.inning = 2;
+      liveMatch.target = liveMatch.inn1.runs + 1; liveMatch.inning = 2;
       liveMatch.batting = liveMatch.batting === "A" ? "B" : "A";
       document.getElementById("switchInnBtn").style.display = "none";
-      populateLiveSelectors();
-      renderLiveScoreboard();
+      populateLiveSelectors(); renderLiveScoreboard();
     }
 
     function openEditBallModal(idx) {
       editingBallIdx = idx;
-      const inn = currentInn();
-      const b = inn.log[idx];
-      if (!b) return;
+      const b = currentInn().log[idx]; if (!b) return;
       document.getElementById("ebTitle").textContent = `Edit Ball #${idx + 1}`;
       document.getElementById("ebValue").value = String(b.val);
+      document.getElementById("ebComm").value = b.comm || "";
       const batArr = liveMatch.batting === "A" ? liveMatch.playersA : liveMatch.playersB;
       const bowlArr = liveMatch.batting === "A" ? liveMatch.playersB : liveMatch.playersA;
       const opts = ids => ids.map(id => {
@@ -1169,32 +1257,26 @@
       if (editingBallIdx === null) return;
       const inn = currentInn();
       const newVal = document.getElementById("ebValue").value;
-      inn.log[editingBallIdx] = {
-        val: ["0","1","2","3","4","6"].includes(newVal) ? Number(newVal) : newVal,
-        sId: document.getElementById("ebStriker").value,
-        bId: document.getElementById("ebBowler").value,
-        isLegal: (newVal !== "WD" && newVal !== "NB")
-      };
-      recalculateMatchStats();
-      closeModal("editBallModal");
-      renderLiveScoreboard();
-      showSuccess("Ball Updated!", "Score & player stats recalculated.");
+      const sId = document.getElementById("ebStriker").value;
+      const bId = document.getElementById("ebBowler").value;
+      const sObj = state.players.find(x => x.id === sId);
+      const bObj = state.players.find(x => x.id === bId);
+      const valParsed = ["0","1","2","3","4","6"].includes(newVal) ? Number(newVal) : newVal;
+      const commText = document.getElementById("ebComm").value.trim() || autoCommentaryText(valParsed, sObj ? sObj.name : sId, bObj ? bObj.name : bId);
+
+      inn.log[editingBallIdx] = { val: valParsed, sId, bId, comm: commText, isLegal: (newVal !== "WD" && newVal !== "NB") };
+      recalculateMatchStats(); closeModal("editBallModal"); renderLiveScoreboard();
+      showSuccess("Updated!", "Ball & commentary updated.");
     }
 
     function deleteEditedBall() {
       if (editingBallIdx === null) return;
       if (!confirm("Is ball ko delete karna chahte hain?")) return;
       currentInn().log.splice(editingBallIdx, 1);
-      recalculateMatchStats();
-      closeModal("editBallModal");
-      renderLiveScoreboard();
+      recalculateMatchStats(); closeModal("editBallModal"); renderLiveScoreboard();
     }
 
-    // Live Match Gali Cricket Squad Manager
-    function openLiveSquadModal() {
-      renderLiveSquadList();
-      openModal("liveSquadModal");
-    }
+    function openLiveSquadModal() { renderLiveSquadList(); openModal("liveSquadModal"); }
     function addPlayerDuringLiveMatch() {
       const name = document.getElementById("lsName").value.trim();
       const team = document.getElementById("lsTeam").value;
@@ -1202,24 +1284,20 @@
       let p = state.players.find(x => x.name.toLowerCase() === name.toLowerCase());
       if (!p) {
         p = { id: generateNextId(), name, age: 0, phone: "", role: "All-Rounder", photo: DEFAULT_AVATAR, matches: 0, runs: 0, balls: 0, wickets: 0, fours: 0, sixes: 0 };
-        state.players.push(p);
-        pushToCloud();
+        state.players.push(p); pushToCloud();
       }
       if (team === "A" && !liveMatch.playersA.includes(p.id)) liveMatch.playersA.push(p.id);
       if (team === "B" && !liveMatch.playersB.includes(p.id)) liveMatch.playersB.push(p.id);
       document.getElementById("lsName").value = "";
-      populateLiveSelectors();
-      renderLiveSquadList();
-      showSuccess("Player Added!", `${p.name} added to Team ${team}.`);
+      populateLiveSelectors(); renderLiveSquadList();
+      showSuccess("Added!", `${p.name} added to Team ${team}.`);
     }
     function renderLiveSquadList() {
       const draw = (label, ids) => `<div style="font-size:11px;color:var(--gold);font-weight:800;margin:6px 0;">${label} (${ids.length})</div>` +
         ids.map(id => {
           const p = state.players.find(x => x.id === id);
-          return `<div class="item-row" style="padding:7px 10px;">
-            <span style="font-size:13px;"><b>${p ? p.name : id}</b> <span class="id-chip">${id}</span></span>
-            <button class="btn btn-blue btn-sm" onclick="closeModal('liveSquadModal'); openPlayerModal('${id}', true)">✏️ Edit</button>
-          </div>`;
+          return `<div class="item-row" style="padding:7px 10px;"><span style="font-size:13px;"><b>${p ? p.name : id}</b> <span class="id-chip">${id}</span></span>
+          <button class="btn btn-blue btn-sm" onclick="closeModal('liveSquadModal'); openPlayerModal('${id}', true)">✏️ Edit</button></div>`;
         }).join("");
       document.getElementById("lsCurrentPlayers").innerHTML = draw("Team A", liveMatch.playersA) + draw("Team B", liveMatch.playersB);
     }
@@ -1233,28 +1311,23 @@
       document.getElementById("liveOversText").textContent = `Overs: ${ov} / ${liveMatch.overs} | CRR: ${crr}`;
       document.getElementById("liveTargetText").textContent = liveMatch.target ? `Target: ${liveMatch.target} | Need ${Math.max(0, liveMatch.target - inn.runs)}` : "";
 
-      const sId = document.getElementById("strikerSelect").value;
-      const bId = document.getElementById("bowlerSelect").value;
-      const sObj = state.players.find(x => x.id === sId);
-      const bObj = state.players.find(x => x.id === bId);
+      const sId = document.getElementById("strikerSelect").value, bId = document.getElementById("bowlerSelect").value;
+      const sObj = state.players.find(x => x.id === sId), bObj = state.players.find(x => x.id === bId);
       const bs = liveMatch.batStats[sId] || { runs: 0, balls: 0, fours: 0, sixes: 0 };
       const bl = liveMatch.bowlStats[bId] || { wickets: 0, runs: 0, balls: 0 };
       document.getElementById("miniBatsman").innerHTML = `🏏 <b>${sObj ? sObj.name : "-"}</b>: ${bs.runs}(${bs.balls}) • 4s:${bs.fours} 6s:${bs.sixes}`;
       document.getElementById("miniBowler").innerHTML = `🎯 <b>${bObj ? bObj.name : "-"}</b>: ${bl.wickets}/${bl.runs} (${Math.floor(bl.balls/6)}.${bl.balls%6})`;
 
-      // Over-by-Over Ball Grouping (Click to Edit)
-      let overs = [];
-      let cur = [];
-      let legalCount = 0;
-      let overRuns = 0;
+      let overs = [], cur = [], legalCount = 0, overRuns = 0, legalBallsSoFar = 0;
+      const commItems = [];
       inn.log.forEach((b, idx) => {
+        if (b.isLegal) legalBallsSoFar++;
+        const ovLabel = `${Math.floor(Math.max(0, legalBallsSoFar - (b.isLegal ? 1 : 0)) / 6)}.${(Math.max(0, legalBallsSoFar - (b.isLegal ? 1 : 0)) % 6) + (b.isLegal ? 1 : 0)}`;
+        commItems.push({ idx, ovLabel, ...b });
         cur.push({ ...b, idx });
         overRuns += (b.val === "W" ? 0 : (b.val === "WD" || b.val === "NB" || b.val === "LB" || b.val === "B" ? 1 : Number(b.val)));
         if (b.isLegal) legalCount++;
-        if (legalCount === 6) {
-          overs.push({ num: overs.length + 1, balls: cur, runs: overRuns });
-          cur = []; legalCount = 0; overRuns = 0;
-        }
+        if (legalCount === 6) { overs.push({ num: overs.length + 1, balls: cur, runs: overRuns }); cur = []; legalCount = 0; overRuns = 0; }
       });
       if (cur.length) overs.push({ num: overs.length + 1, balls: cur, runs: overRuns });
 
@@ -1264,10 +1337,19 @@
           <div class="ball-log">
             ${ovObj.balls.map(b => {
               const cls = b.val === "W" ? "w" : b.val === 4 ? "b4" : b.val === 6 ? "b6" : (b.val === "WD" || b.val === "NB" || b.val === "LB" || b.val === "B") ? "ex" : "";
-              return `<button class="ball-pill ${cls}" onclick="openEditBallModal(${b.idx})" title="Tap to edit">${b.val}</button>`;
+              return `<button class="ball-pill ${cls}" onclick="openEditBallModal(${b.idx})">${b.val}</button>`;
             }).join("")}
           </div>
         </div>`).join("") || `<div class="empty">Abhi koi ball nahi hui hai.</div>`;
+
+      document.getElementById("liveCommentaryFeed").innerHTML = commItems.reverse().map(c => {
+        const cls = c.val === "W" ? "w" : c.val === 4 ? "b4" : c.val === 6 ? "b6" : (c.val === "WD" || c.val === "NB" || c.val === "LB" || c.val === "B") ? "ex" : "";
+        return `<div class="comm-item" onclick="openEditBallModal(${c.idx})">
+          <span class="comm-ov">${c.ovLabel}</span>
+          <span class="comm-badge ${cls}">${c.val}</span>
+          <span>${c.comm || ""}</span>
+        </div>`;
+      }).join("") || `<div class="empty">पहली गेंद के साथ लाइव कमेंट्री शुरू होगी...</div>`;
     }
 
     function endAndSaveMatch() {
@@ -1275,23 +1357,15 @@
       recalculateMatchStats();
       const played = new Set([...liveMatch.playersA, ...liveMatch.playersB]);
       played.forEach(pid => {
-        const p = state.players.find(x => x.id === pid);
-        if (!p) return;
+        const p = state.players.find(x => x.id === pid); if (!p) return;
         p.matches = (p.matches || 0) + 1;
         const bs = liveMatch.batStats[pid];
-        if (bs) {
-          p.runs = (p.runs || 0) + bs.runs;
-          p.balls = (p.balls || 0) + bs.balls;
-          p.fours = (p.fours || 0) + bs.fours;
-          p.sixes = (p.sixes || 0) + bs.sixes;
-        }
+        if (bs) { p.runs = (p.runs || 0) + bs.runs; p.balls = (p.balls || 0) + bs.balls; p.fours = (p.fours || 0) + bs.fours; p.sixes = (p.sixes || 0) + bs.sixes; }
         const bl = liveMatch.bowlStats[pid];
         if (bl) p.wickets = (p.wickets || 0) + bl.wickets;
       });
       const r1 = liveMatch.inn1.runs, r2 = liveMatch.inn2.runs;
-      const summary = liveMatch.target
-        ? (r2 >= liveMatch.target ? `${liveMatch.teamB} won` : `${liveMatch.teamA} won by ${liveMatch.target - 1 - r2} runs`)
-        : `${liveMatch.teamA} scored ${r1}-${liveMatch.inn1.wickets}`;
+      const summary = liveMatch.target ? (r2 >= liveMatch.target ? `${liveMatch.teamB} won` : `${liveMatch.teamA} won by ${liveMatch.target - 1 - r2} runs`) : `${liveMatch.teamA} scored ${r1}-${liveMatch.inn1.wickets}`;
 
       state.matches.unshift({
         id: "M" + Date.now(), date: liveMatch.date, teamA: liveMatch.teamA, teamB: liveMatch.teamB, overs: liveMatch.overs,

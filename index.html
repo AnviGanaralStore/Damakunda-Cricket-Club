@@ -7,13 +7,13 @@
   <meta name="theme-color" content="#0f3d2e" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L88 18 L88 50 C88 73 71 89 50 96 C29 89 12 73 12 50 L12 18 Z' fill='%230f3d2e' stroke='%23f59e0b' stroke-width='5'/%3E%3Ccircle cx='50' cy='48' r='18' fill='%23b91c1c' stroke='%23fef08a' stroke-width='2'/%3E%3Ctext x='50' y='80' text-anchor='middle' font-size='16' font-weight='bold' fill='%23f59e0b' font-family='Arial'%3EDCC%3C/text%3E%3C/svg%3E" />
-  <meta name="description" content="Damakunda Cricket Club (Sonaraithari, Deoghar) ka official Live Cricket Score, Match History, Player ID, Orange Cap aur Purple Cap Record Book." />
-  <meta name="keywords" content="Damakunda Cricket Club, Damakunda live score, Sonaraithari cricket, Deoghar cricket club, DCC Cricket, live match score" />
+  <meta name="description" content="Damakunda Cricket Club (Sonaraithari, Deoghar) ka official Live Cricket Score, Match History, Player ID, Orange Cap, Purple Cap & BCCI Rules Record Book." />
+  <meta name="keywords" content="Damakunda Cricket Club, Damakunda live score, Sonaraithari cricket, Deoghar cricket club, DCC Cricket, live match score, cricket rules" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://anviganaralstore.github.io/Damakunda-Cricket-Club/" />
 
   <meta property="og:title" content="Damakunda Cricket Club — Live Score & Record Book" />
-  <meta property="og:description" content="Live ball-by-ball score, voice commentary, match history, players stats, Orange Cap & Purple Cap dekhein." />
+  <meta property="og:description" content="Live ball-by-ball score, voice commentary, match history, players stats, Orange Cap, Purple Cap & BCCI Rules dekhein." />
   <meta property="og:url" content="https://anviganaralstore.github.io/Damakunda-Cricket-Club/" />
   <meta property="og:image" content="https://anviganaralstore.github.io/Damakunda-Cricket-Club/logo.png" />
   <meta property="og:type" content="website" />
@@ -293,13 +293,13 @@
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
       background: #062118; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 7px 4px 10px;
+      display: flex; justify-content: space-around; padding: 7px 2px 10px;
     }
     .nav-btn {
-      background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
+      background: none; border: none; color: var(--muted); font-size: 9.5px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; flex: 1;
     }
-    .nav-btn span.ico { font-size: 18px; }
+    .nav-btn span.ico { font-size: 17px; }
     .nav-btn.active { color: var(--gold); }
 
     /* Modals */
@@ -586,6 +586,15 @@
       </div>
     </section>
 
+    <!-- TAB: BCCI / ICC CRICKET RULES -->
+    <section id="tab-rules" class="tab-pane">
+      <div class="card">
+        <div class="card-title">📖 क्रिकेट नियम (BCCI / ICC Rule Book)</div>
+        <input id="ruleSearch" placeholder="नियम खोजें (जैसे: Stump, LBW, Wide, No Ball, Mankad, Super Over)..." oninput="renderRules()" />
+        <div id="rulesList"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Bottom Nav -->
@@ -595,6 +604,7 @@
     <button class="nav-btn" data-tab="players" onclick="switchTab('players')"><span class="ico">👥</span>Players</button>
     <button class="nav-btn" data-tab="leaderboard" onclick="switchTab('leaderboard')"><span class="ico">🏆</span>Leaders</button>
     <button class="nav-btn" data-tab="history" onclick="switchTab('history')"><span class="ico">📜</span>History</button>
+    <button class="nav-btn" data-tab="rules" onclick="switchTab('rules')"><span class="ico">📖</span>Rules</button>
     <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span class="ico">⚙️</span>Backup</button>
   </nav>
 
@@ -759,7 +769,7 @@
     const DEFAULT_DATA = {
       settings: { adminPin: "1234" },
       banners: [
-        { id: "b1", badge: "LIVE UPDATES", title: "Damakunda Cricket Club Official Record Book", subtitle: "Live voice commentary, Player ID & lifetime stats.", theme: "linear-gradient(135deg,#0f3d2e,#047857)" },
+        { id: "b1", badge: "LIVE UPDATES", title: "Damakunda Cricket Club Official Record Book", subtitle: "Live voice commentary, Player ID & BCCI Rules.", theme: "linear-gradient(135deg,#0f3d2e,#047857)" },
         { id: "b2", badge: "NEXT MATCH", title: "Sunday Morning League — 6:30 AM", subtitle: "Tap any ball to edit 4, 6, Wicket & Commentary!", theme: "linear-gradient(135deg,#7c2d12,#d97706)" }
       ],
       players: [
@@ -770,6 +780,43 @@
       ],
       matches: []
     };
+
+    const CRICKET_RULES = [
+      { title: "1. Khiladi aur Team (The Players)", tags: "players team 11 captain substitute concussion", desc: "Har team mein 11 khiladi aur 1 Captain hota hai. Gali cricket mein aap apni marzi se (jaise 7-7 ya 8-8) khel sakte hain. Chotil khiladi ki jagah substitute fielding kar sakta hai (batting/bowling nahi). Sar par chot (Concussion) hone par ICC/BCCI rule ke tahat 'Concussion Substitute' batting aur bowling dono kar sakta hai." },
+      { title: "2. Pitch aur Crease (Pitch & Dimensions)", tags: "pitch crease 22 yards popping bowling return", desc: "Cricket pitch ki lambai 22 yards (20.12 meter) hoti hai. Stump se 4 feet aage 'Popping Crease' hoti hai. Batsman ko Run Out ya Stumped se bachne ke liye apna bat ya body Popping Crease ke andar rakhna hota hai. Bowler ka aage wala pair Bowling/Popping Crease ke line se bahar nahi nikalna chahiye." },
+      { title: "3. Stumps aur Bails (The Wickets)", tags: "stumps bails wickets 28 inch 9 inch", desc: "Dono chhor par 3-3 stumps (28 inch oonche, kul chaudai 9 inch) aur unke upar 2 bails (gilliyaan) rakhi jati hain. Out hone ke liye kam se kam ek bail ka poori tarah girna ya stump ka zameen se ukhadna zaroori hota hai." },
+      { title: "4. Cricket Ball aur Bat (Ball & Bat Rules)", tags: "ball bat weight size leather tennis", desc: "Men's cricket ball ka wazan 155.9g se 163g hota hai. Ball kharab hone par Umpire usi purani halat wali ball se badal deta hai. Bat ki maximum chaudai 4.25 inch aur lambai 38 inch se zyada nahi ho sakti." },
+      { title: "5. Toss aur Innings (Start of Play)", tags: "toss innings coin batting bowling", desc: "Match shuru hone se pehle coin toss hota hai. Toss jeetne wala captain pehle batting ya bowling chun sakta hai. Limited overs match mein har team ek-ek innings khelti hai." },
+      { title: "6. Wide Ball (वाइड बॉल)", tags: "wide ball extra वाइड", desc: "Jab ball batsman ki pahunch se bahar pheki jaye aur bat ya body se na lage, to Umpire Wide deta hai. Batting team ko 1 extra run milta hai aur yeh ball 6 legal balls ke over mein nahi gini jati." },
+      { title: "7. No Ball aur Free Hit (नो-बॉल और फ्री-हिट)", tags: "no ball free hit overstepping beamer bouncer नो बॉल फ्री हिट", desc: "No Ball ke kaaran: (1) Bowler ka pair Popping Crease se aage nikalna (Overstepping), (2) Kamar se upar full-toss (Beamer), (3) Tay seema se zyada bouncer dalna, (4) Powerplay mein galat jagah fielder hona. No Ball par 1 extra run milta hai aur agli ball 'Free Hit' hoti hai—Free Hit par batsman sirf 'Run Out' hi ho sakta hai." },
+      { title: "8. Bye aur Leg Bye (बाय और लेग बाय)", tags: "bye leg bye extra बाय लेग बाय", desc: "Bye: Ball bat ya body ko bina chhue wicketkeeper ko chhakate hue nikal jaye aur run liya jaye. Leg Bye: Ball bat se nahi balki batsman ke pad/body se lagkar jaye (shot khelne ya bachne ke prayaas mein) aur run liya jaye." },
+      { title: "9. Dead Ball (डेड बॉल)", tags: "dead ball डेड बॉल", desc: "Jab ball boundary paar kar jaye, wicket gir jaye, bowler/wicketkeeper ke haath mein poori tarah settle ho jaye, ya Umpire khel rok de, to ball Dead ho jati hai." },
+      { title: "10. Bouncer aur Beamer Rule", tags: "bouncer beamer short ball head height", desc: "Limited-overs cricket (T20/ODI) mein bowler ek over mein maximum 2 bouncer daal sakta hai. Teesri bouncer No-Ball hoti hai. Kamar se upar full-toss (Beamer) seedha No-Ball hoti hai." },
+      { title: "11. Bowled (बोल्ड आउट)", tags: "bowled out स्टंप बोल्ड", desc: "Jab bowler ki sahi ball seedhe stumps se lagti hai—chahe bat ya body se lagkar lage—aur bails gir jati hain, to batsman Bowled out hota hai." },
+      { title: "12. Caught (कैच आउट)", tags: "catch caught out कैच", desc: "Agar ball bat (ya bat pakde hue glove) se lagkar zameen ko chhue bina catch kar li jaye, to batsman Caught out hota hai. No-Ball ya Free Hit par Catch out nahi hota." },
+      { title: "13. LBW (एलबीडब्ल्यू - Leg Before Wicket)", tags: "lbw leg before wicket pad पैर पैड", desc: "Agar sahi ball bat se lage bina batsman ke pad ya body par lage, pitch line (ya off side) mein gire, aur Umpire ke anusaar stumps ko lagti, to batsman LBW out hota hai." },
+      { title: "14. Run Out (रन आउट)", tags: "run out crease stumps रन आउट", desc: "Run lete waqt ya crease se bahar rehte hue fielder ball se stumps gira de aur batsman ka bat/body Popping Crease ke andar na ho, to woh Run Out hota hai." },
+      { title: "15. Stumped (स्टंप आउट)", tags: "stump stumped wicketkeeper स्टंप आउट", desc: "Shot khelne ke liye crease se bahar nikalne par (jab ball No-Ball na ho) wicketkeeper bina kisi fielder ki madad se ball se stumps gira de, to woh Stumped out hota hai." },
+      { title: "16. Hit Wicket (हिट विकेट)", tags: "hit wicket bat body helmet हिट विकेट", desc: "Shot khelte waqt ya run lene ki shuruat mein agar batsman ke bat, body, helmet ya kapde se apne hi stumps ki bail gir jaye, to Hit Wicket out hota hai." },
+      { title: "17. Mankading (Run Out at Non-Striker End)", tags: "mankad non striker run out bowing", desc: "BCCI/ICC niyam ke mutabik, agar non-striker ball phekne se pehle hi apni crease chhodkar aage nikal jaye, to bowler bails gira kar use Run Out (Mankad) kar sakta hai." },
+      { title: "18. Obstructing the Field", tags: "obstructing field out haath", desc: "Batsman jaanbujhkar ball ko haath se roke ya fielder ke throw ke raaste mein aakar run-out rokne ki koshish kare, to Obstructing the Field out diya ja sakta hai." },
+      { title: "19. Hit the Ball Twice", tags: "hit ball twice out", desc: "Ek hi delivery par batsman ball ko jaanbujhkar do baar bat se nahi maar sakta (apne stumps ko bachane ke alawa)." },
+      { title: "20. Timed Out (टाइम्ड आउट)", tags: "timed out 2 minute 3 minute", desc: "Ek batsman ke out hone ke baad naye batsman ko tay samay (T20 mein 90 second) mein crease par taiyaar hona padta hai, warna Timed Out diya ja sakta hai." },
+      { title: "21. Boundary (4 aur 6 Runs)", tags: "four six 4 6 boundary चौका छक्का", desc: "Ball zameen ko chhukar boundary paar kare to 4 run. Bina zameen chhue hawa mein bahar gire to 6 run. Catch lete waqt fielder ka pair boundary rope ko chhu le to 6 run." },
+      { title: "22. Over aur Strike Rotation", tags: "over 6 balls strike rotate", desc: "Ek over mein 6 legal ball hoti hain. Ek hi bowler lagataar 2 over nahi daal sakta. Odd runs (1, 3, 5) aur over khatam hone par strike badalta hai." },
+      { title: "23. Overthrow (ओवरथ्रो)", tags: "overthrow extra run", desc: "Fielder ke throw karne ke baad ball stumps par na lagkar dur nikal jaye to batsman extra run daud sakta hai; boundary paar kare to 4 extra run." },
+      { title: "24. Powerplay aur Fielding Restrictions", tags: "powerplay 30 yard circle fielder", desc: "T20 mein pehle 6 over Powerplay hote hain (sirf 2 fielder 30-yard circle ke bahar). Uske baad maximum 5 fielder bahar reh sakte hain." },
+      { title: "25. Retired Hurt vs Retired Out", tags: "retired hurt out injury चोट", desc: "Chot lagne par Umpire ki permission se bahar jana Retired Hurt hai (wapas batting kar sakte hain). Bina chot bahar jana Retired Out hai." },
+      { title: "26. Tie Match aur Super Over", tags: "tie super over draw बराबर", desc: "Score barabar (Tie) hone par 1-1 over ka Super Over hota hai. Super Over mein 2 wicket girne par innings khatam ho jati hai." },
+      { title: "27. DLS Method (Baarish ka Niyam)", tags: "dls duckworth lewis rain baarish", desc: "Baarish ya kharab roshni ki wajah se over kam hone par DLS method se naya target nikal kar match ka faisla kiya jata hai." },
+      { title: "28. DRS (Decision Review System)", tags: "drs review umpire call third umpire", desc: "Third Umpire UltraEdge aur Hawk-Eye/Ball Tracking se decision check karta hai. Borderline faisle par 'Umpire's Call' mana jata hai." },
+      { title: "29. Slow Over Rate Penalty", tags: "slow over rate penalty time", desc: "T20 mein tay samay mein over poore na karne par bache hue overs mein 1 extra fielder 30-yard circle ke andar khada karna padta hai." },
+      { title: "30. Short Run (शॉर्ट रन)", tags: "short run crease", desc: "Run lete waqt agar batsman beech mein bat Popping Crease ke andar na rakhe, to 'Short Run' diya jata hai aur 1 run kaat liya jata hai." },
+      { title: "31. Penalty Runs (पेनल्टी रन)", tags: "penalty 5 runs helmet ball tampering", desc: "Wicketkeeper ke piche rakhe helmet se ball lagne par batting team ko 5 Penalty Runs milte hain." },
+      { title: "32. Ball Tampering & Saliva Ban", tags: "saliva thook ball tampering shine", desc: "Ball par thook (saliva) lagana ICC/BCCI niyam ke mutabik ban hai. Sirf paseene (sweat) ka istemal kiya ja sakta hai." },
+      { title: "33. Umpire ke Mukhya Signals (Ishare)", tags: "umpire signal wide no ball six four out bye", desc: "• Out: Ek ungli upar.\n• Six (6): Dono haath upar.\n• Four (4): Ek haath seene ke saamne.\n• Wide: Dono haath side mein failana.\n• No Ball: Ek haath seedha side mein.\n• Bye: Ek haath upar (khuli hatheli).\n• Leg Bye: Ek ghutna uthakar haath se chhuna.\n• Free Hit: Ek haath hawa mein gol ghumana.\n• Dead Ball: Dono haath neeche cross karke hilana." },
+      { title: "34. Umpire ka Faisla Antim", tags: "umpire final decision spirit of cricket", desc: "Maidaan par kisi bhi vivad mein Umpire ka faisla antim hota hai. 'Spirit of Cricket' banaye rakhna har khiladi ki zimmedari hai." }
+    ];
 
     let state = loadLocal() || JSON.parse(JSON.stringify(DEFAULT_DATA));
     let isAdmin = false;
@@ -796,7 +843,23 @@
     }
     function closeSuccessPopup() { clearTimeout(successTimer); document.getElementById("successOverlay").classList.remove("show"); }
 
-    // ====== VOICE COMMENTARY (Android 10/11+ Chrome/WebView compatible) ======
+    // Rules renderer
+    function renderRules() {
+      const box = document.getElementById("rulesList");
+      if (!box) return;
+      const q = (document.getElementById("ruleSearch").value || "").toLowerCase().trim();
+      const list = CRICKET_RULES.filter(r =>
+        r.title.toLowerCase().includes(q) || r.tags.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q)
+      );
+      box.innerHTML = list.map(r => `
+        <div class="item-row" style="flex-direction:column;align-items:flex-start;gap:5px;">
+          <h4 style="color:var(--gold-light);font-size:13.5px;">${r.title}</h4>
+          <p style="font-size:12.5px;color:#e2e8f0;line-height:1.5;white-space:pre-line;">${r.desc}</p>
+        </div>
+      `).join("") || `<div class="empty">Is naam se koi rule nahi mila.</div>`;
+    }
+
+    // Voice Commentary
     let activeRecognition = null;
     function startVoiceInput(inputId, btnId) {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -804,9 +867,7 @@
         alert("इस ब्राउज़र/मोबाइल में Voice Typing सपोर्ट नहीं है। कृपया Google Chrome इस्तेमाल करें या कीबोर्ड के माइक से बोलें।");
         return;
       }
-      if (activeRecognition) {
-        try { activeRecognition.stop(); } catch {}
-      }
+      if (activeRecognition) { try { activeRecognition.stop(); } catch {} }
       const btn = document.getElementById(btnId);
       const input = document.getElementById(inputId);
       const lang = (document.getElementById("voiceLang") && document.getElementById("voiceLang").value) || "hi-IN";
@@ -817,10 +878,7 @@
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
 
-      recognition.onstart = () => {
-        btn.classList.add("listening");
-        btn.textContent = "🎙️ सुन रहा...";
-      };
+      recognition.onstart = () => { btn.classList.add("listening"); btn.textContent = "🎙️ सुन रहा..."; };
       recognition.onresult = (event) => {
         const text = event.results[0][0].transcript;
         input.value = input.value ? (input.value + " " + text) : text;
@@ -1132,7 +1190,7 @@
     function openWaNotifyModal() { document.getElementById("waPreview").textContent = buildMatchMessage(); openModal("waModal"); }
     function sendWaToGroup() { window.open(`https://wa.me/?text=${encodeURIComponent(buildMatchMessage())}`, "_blank"); }
 
-    // ====== LIVE SCORING + BALL-BY-BALL RECALCULATION & COMMENTARY ======
+    // Live Scoring
     function currentInn() { return liveMatch.inning === 1 ? liveMatch.inn1 : liveMatch.inn2; }
 
     function recalculateMatchStats() {
@@ -1382,7 +1440,7 @@
     }
 
     function renderAll() {
-      renderBanners(); renderPlayers(); renderSetupTeams();
+      renderBanners(); renderPlayers(); renderSetupTeams(); renderRules();
       document.getElementById("dMatches").textContent = state.matches.length;
       document.getElementById("dPlayers").textContent = state.players.length;
       document.getElementById("dRuns").textContent = state.players.reduce((s, p) => s + (p.runs || 0), 0);

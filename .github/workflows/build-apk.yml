@@ -35,6 +35,14 @@ jobs:
           npx cap init "Damakunda Cricket Club" "com.damakunda.cricket" --web-dir www
           npx cap add android
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/g' android/variables.gradle || true
+
+      - name: Generate App Icon from logo.png
+        run: |
+          if [ -f logo.png ]; then
+            mkdir -p assets
+            cp logo.png assets/icon.png
+            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#0f3d2e'
+          fi
           npx cap sync android
 
       - name: Build Debug APK

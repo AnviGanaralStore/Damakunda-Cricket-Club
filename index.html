@@ -697,7 +697,7 @@
     </div>
   </div>
 
-  <!-- Modal: Add / Edit Player Profile -->
+  <!-- Modal: Add / Edit Player Profile & Stats (Admin) -->
   <div class="modal-bg" id="playerModal">
     <div class="modal">
       <div class="card-title"><span id="playerModalTitle">Add Player</span><button class="btn btn-dark btn-sm" onclick="closeModal('playerModal')">✕</button></div>
@@ -708,6 +708,15 @@
       <div class="std-field">
         <label>Player Type (Role) *</label>
         <select id="pRole"><option value="Batting">Batting</option><option value="Bowling">Bowling</option><option value="All-Rounder">All-Rounder</option></select>
+      </div>
+      <div class="grid-3" id="adminStatsWrap">
+        <div class="std-field"><label>Matches</label><input id="pMatches" type="number" min="0" value="0" /></div>
+        <div class="std-field"><label>Runs</label><input id="pRuns" type="number" min="0" value="0" /></div>
+        <div class="std-field"><label>Wickets</label><input id="pWickets" type="number" min="0" value="0" /></div>
+      </div>
+      <div class="grid-2" id="adminBoundWrap">
+        <div class="std-field"><label>4s (Fours)</label><input id="pFours" type="number" min="0" value="0" /></div>
+        <div class="std-field"><label>6s (Sixes)</label><input id="pSixes" type="number" min="0" value="0" /></div>
       </div>
       <div class="std-field">
         <label>Photo (Auto-compressed)</label>
@@ -1098,12 +1107,22 @@
           document.getElementById("pAge").value = p.age || "";
           document.getElementById("pPhone").value = p.phone || "";
           document.getElementById("pRole").value = p.role || "All-Rounder";
+          document.getElementById("pMatches").value = p.matches || 0;
+          document.getElementById("pRuns").value = p.runs || 0;
+          document.getElementById("pWickets").value = p.wickets || 0;
+          document.getElementById("pFours").value = p.fours || 0;
+          document.getElementById("pSixes").value = p.sixes || 0;
         } else {
           document.getElementById("playerModalTitle").textContent = "Add Player (" + generateNextId() + ")";
           document.getElementById("pName").value = "";
           document.getElementById("pAge").value = "";
           document.getElementById("pPhone").value = "";
           document.getElementById("pRole").value = "Batting";
+          document.getElementById("pMatches").value = 0;
+          document.getElementById("pRuns").value = 0;
+          document.getElementById("pWickets").value = 0;
+          document.getElementById("pFours").value = 0;
+          document.getElementById("pSixes").value = 0;
         }
         openModal("playerModal");
       };
@@ -1114,20 +1133,50 @@
       const age = document.getElementById("pAge").value.trim();
       const phone = document.getElementById("pPhone").value.replace(/\D/g, "").slice(-10);
       const role = document.getElementById("pRole").value;
+      const matches = parseInt(document.getElementById("pMatches").value, 10) || 0;
+      const runs = parseInt(document.getElementById("pRuns").value, 10) || 0;
+      const wickets = parseInt(document.getElementById("pWickets").value, 10) || 0;
+      const fours = parseInt(document.getElementById("pFours").value, 10) || 0;
+      const sixes = parseInt(document.getElementById("pSixes").value, 10) || 0;
       if (!name) return alert("Player ka naam daalein!");
 
       const eid = document.getElementById("editPlayerId").value;
       if (eid) {
         const idx = state.players.findIndex(x => x.id === eid);
         const existing = state.players[idx];
-        state.players[idx] = { ...existing, name, age: age ? parseInt(age, 10) : existing.age, phone, role, photo: tempPhoto || existing.photo || DEFAULT_AVATAR };
+        state.players[idx] = {
+          ...existing,
+          name,
+          age: age ? parseInt(age, 10) : existing.age,
+          phone,
+          role,
+          matches,
+          runs,
+          wickets,
+          fours,
+          sixes,
+          photo: tempPhoto || existing.photo || DEFAULT_AVATAR
+        };
         closeModal("playerModal");
         if (liveMatch) { populateLiveSelectors(); renderLiveScoreboard(); }
         renderAll(); pushToCloud();
         showSuccess("Updated!", `${name} (${eid}) updated.`);
       } else {
         const newId = generateNextId();
-        state.players.push({ id: newId, name, age: age ? parseInt(age, 10) : 0, phone, role, photo: tempPhoto || DEFAULT_AVATAR, matches: 0, runs: 0, balls: 0, wickets: 0, fours: 0, sixes: 0 });
+        state.players.push({
+          id: newId,
+          name,
+          age: age ? parseInt(age, 10) : 0,
+          phone,
+          role,
+          photo: tempPhoto || DEFAULT_AVATAR,
+          matches,
+          runs,
+          balls: 0,
+          wickets,
+          fours,
+          sixes
+        });
         closeModal("playerModal");
         renderAll(); pushToCloud();
         showSuccess("Added!", `${name} registered as ${newId}.`);
@@ -1604,7 +1653,10 @@
               <p>M: ${p.matches||0} • 4s: ${p.fours||0} • 6s: ${p.sixes||0}</p>
             </div>
           </div>
-          <b>${p.runs||0} R</b>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <b>${p.runs||0} R</b>
+            ${isAdmin ? `<button class="btn btn-blue btn-sm" onclick="openPlayerModal('${p.id}')">✏️</button>` : ""}
+          </div>
         </div>`).join("") || `<div class="empty">No data</div>`;
 
       document.getElementById("purpleBoard").innerHTML = byWkts.slice(0, 10).map((p, i) => `
@@ -1617,7 +1669,10 @@
               <p>Matches: ${p.matches||0}</p>
             </div>
           </div>
-          <b>${p.wickets||0} W</b>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <b>${p.wickets||0} W</b>
+            ${isAdmin ? `<button class="btn btn-blue btn-sm" onclick="openPlayerModal('${p.id}')">✏️</button>` : ""}
+          </div>
         </div>`).join("") || `<div class="empty">No data</div>`;
 
       const drawMatch = m => {

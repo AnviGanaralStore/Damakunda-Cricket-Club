@@ -153,6 +153,17 @@
     .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
+    /* Select with quick + Random button */
+    .select-add-row { display: flex; gap: 5px; align-items: center; margin-bottom: 10px; }
+    .select-add-row select { margin-bottom: 0; flex: 1; min-width: 0; }
+    .quick-plus-btn {
+      min-width: 40px; height: 44px; border-radius: 10px; border: 1px solid var(--gold);
+      background: rgba(245, 158, 11, 0.18); color: var(--gold-light);
+      font-size: 20px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .quick-plus-btn:active { transform: scale(0.95); background: var(--gold); color: #062118; }
+
     /* Mic Button */
     .mic-btn {
       background: #e11d48; color: #fff; border: none; border-radius: 10px;
@@ -185,7 +196,7 @@
     /* Search Suggestions */
     .search-wrap { position: relative; flex: 1; }
     .suggest-box {
-      position: absolute; top: 100%; left: 0; right: 0; z-index: 40;
+      position: absolute; top: 100%; left: 0; right: 0; z-index: 60;
       background: #0d2b20; border: 1.5px solid var(--gold); border-radius: 10px;
       max-height: 190px; overflow-y: auto; display: none;
       box-shadow: 0 8px 24px rgba(0,0,0,0.55); margin-top: 2px;
@@ -236,7 +247,7 @@
     .sc-table th { color: var(--gold); font-weight: 700; }
     .sc-table td:not(:first-child), .sc-table th:not(:first-child) { text-align: right; }
 
-    /* Live Scoreboard */
+    /* Live Scoreboard (KDM Scorer / CricHeroes Style) */
     .scoreboard {
       background: linear-gradient(135deg, #062118, #14532d);
       border: 2px solid var(--gold); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 12px;
@@ -249,9 +260,14 @@
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
     .score-big { font-size: 38px; font-weight: 900; color: var(--gold-light); line-height: 1.05; }
     .score-sub { font-size: 13px; color: #d1fae5; margin-top: 4px; }
+    .this-over-strip {
+      display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+      background: rgba(0,0,0,0.28); border-radius: 10px; padding: 7px 10px; margin-top: 10px;
+    }
+    .this-over-lbl { font-size: 10.5px; font-weight: 800; color: var(--gold-light); letter-spacing: 0.5px; text-transform: uppercase; margin-right: 4px; }
     .mini-stats {
       background: rgba(0,0,0,0.32); border-radius: 10px; padding: 8px 10px;
-      margin-top: 10px; font-size: 12px; text-align: left; display: flex; flex-direction: column; gap: 4px;
+      margin-top: 8px; font-size: 12px; text-align: left; display: flex; flex-direction: column; gap: 4px;
     }
     .mini-row { display: flex; justify-content: space-between; align-items: center; }
     .comm-input-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; margin-bottom: 8px; }
@@ -283,11 +299,12 @@
     }
     .ball-log { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .ball-pill {
-      min-width: 34px; height: 34px; border-radius: 50%; font-size: 12px; font-weight: 800;
+      min-width: 30px; height: 30px; border-radius: 50%; font-size: 11px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center;
       background: rgba(255,255,255,0.15); color: #fff; cursor: pointer;
       border: 1.5px solid rgba(255,255,255,0.25);
     }
+    .ball-pill.lg { min-width: 34px; height: 34px; font-size: 12px; }
     .ball-pill.w { background: #dc2626; border-color: #fca5a5; }
     .ball-pill.b4 { background: #2563eb; border-color: #93c5fd; }
     .ball-pill.b6 { background: #7c3aed; border-color: #d8b4fe; }
@@ -436,7 +453,7 @@
           </div>
         </div>
 
-        <label>Add Player to Team A (Search Name or ID)</label>
+        <label>Add Player to Team A (Search Saved Name/ID or Type New)</label>
         <div style="display:flex;gap:6px;margin-bottom:8px;align-items:flex-start;">
           <div class="search-wrap">
             <input id="idInputA" placeholder="Name or ID (e.g. DCC001 / Rahul)" style="margin:0;"
@@ -448,7 +465,7 @@
         </div>
         <div id="teamAList" style="margin-bottom:10px;"></div>
 
-        <label>Add Player to Team B (Search Name or ID)</label>
+        <label>Add Player to Team B (Search Saved Name/ID or Type New)</label>
         <div style="display:flex;gap:6px;margin-bottom:8px;align-items:flex-start;">
           <div class="search-wrap">
             <input id="idInputB" placeholder="Name or ID (e.g. DCC002 / Amit)" style="margin:0;"
@@ -466,14 +483,18 @@
         </div>
       </div>
 
-      <!-- Cricbuzz Style Live Match Console -->
+      <!-- KDM Scorer / Cricbuzz Style Live Match Console -->
       <div id="liveScoringCard" style="display:none;">
         <div class="scoreboard">
           <span class="live-badge">● LIVE</span>
           <div style="font-size:12px;color:var(--gold);font-weight:800;" id="liveMatchTitle"></div>
           <div class="score-big" id="liveScoreText">0/0</div>
           <div class="score-sub" id="liveOversText">Overs: 0.0 / 6 | CRR: 0.00</div>
-          <div class="score-sub" id="liveTargetText" style="color:var(--gold-light);margin-top:4px;"></div>
+          <div class="score-sub" id="liveTargetText" style="color:var(--gold-light);margin-top:4px;font-weight:700;"></div>
+
+          <!-- This Over Strip -->
+          <div class="this-over-strip" id="thisOverStrip"></div>
+
           <div class="mini-stats">
             <div class="mini-row" id="miniStriker"></div>
             <div class="mini-row" id="miniNonStriker"></div>
@@ -484,22 +505,31 @@
         <div class="card">
           <div class="card-title">
             <span>Controls (Auto-Resume & Cloud Live)</span>
-            <button class="btn btn-blue btn-sm" onclick="openLiveSquadModal()">+ Players</button>
+            <button class="btn btn-blue btn-sm" onclick="openLiveSquadModal()">+ Squad</button>
           </div>
           <div class="grid-2">
             <div>
               <label>Striker (Batting *)</label>
-              <select id="strikerSelect" onchange="syncSelectorsToLive()"></select>
+              <div class="select-add-row">
+                <select id="strikerSelect" onchange="syncSelectorsToLive()"></select>
+                <button class="quick-plus-btn" type="button" onclick="openQuickRandomModal('striker')" title="Select or Add Striker">+</button>
+              </div>
             </div>
             <div>
               <label>Non-Striker</label>
-              <select id="nonStrikerSelect" onchange="syncSelectorsToLive()"></select>
+              <div class="select-add-row">
+                <select id="nonStrikerSelect" onchange="syncSelectorsToLive()"></select>
+                <button class="quick-plus-btn" type="button" onclick="openQuickRandomModal('nonStriker')" title="Select or Add Non-Striker">+</button>
+              </div>
             </div>
           </div>
           <div style="display:flex;gap:8px;align-items:flex-end;">
             <div style="flex:1;">
               <label>Bowler</label>
-              <select id="bowlerSelect" onchange="syncSelectorsToLive()" style="margin-bottom:0;"></select>
+              <div class="select-add-row" style="margin-bottom:0;">
+                <select id="bowlerSelect" onchange="syncSelectorsToLive()"></select>
+                <button class="quick-plus-btn" type="button" onclick="openQuickRandomModal('bowler')" title="Select or Add Bowler">+</button>
+              </div>
             </div>
             <button class="btn btn-dark" style="min-height:44px;" onclick="swapStrikeManual()" title="Swap Strike">⇄ Strike</button>
           </div>
@@ -632,13 +662,65 @@
     <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span class="ico">⚙️</span>Backup</button>
   </nav>
 
-  <!-- Modal: Select Next Batsman on Wicket -->
+  <!-- Modal: Quick Search or Instant Add Player / Bowler -->
+  <div class="modal-bg" id="quickRandomModal">
+    <div class="modal">
+      <div class="card-title">
+        <span id="qrTitle">➕ Select or Add Player</span>
+        <button class="btn btn-dark btn-sm" onclick="closeModal('quickRandomModal')">✕</button>
+      </div>
+      <input type="hidden" id="qrTargetRole" />
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+        Naam ya ID likhein — agar save hai toh suggestion par tap karein, nahi toh turant add ho jayega:
+      </p>
+      <div class="std-field">
+        <label>Search Name / ID or Type New Name</label>
+        <div class="search-wrap">
+          <input id="qrName" placeholder="e.g. DCC001 / Rahul / Naya Naam" autocomplete="off"
+                 oninput="showQuickRandomSuggestions()"
+                 onfocus="showQuickRandomSuggestions()"
+                 onkeydown="if(event.key==='Enter') confirmQuickRandomAdd()" />
+          <div id="qrSuggestBox" class="suggest-box"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-green" onclick="confirmQuickRandomAdd()">✅ Select / Add</button>
+        <button class="btn btn-dark" onclick="closeModal('quickRandomModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Select Next Batsman on Wicket (with Instant Add) -->
   <div class="modal-bg" id="nextBatterModal">
     <div class="modal">
       <div class="card-title"><span>🚨 OUT! Naya Batsman Chunein</span></div>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Agla batsman jo batting karne aa raha hai:</p>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Saved player chunein ya neeche naya naam likhkar turant add karein:</p>
       <select id="nbSelect"></select>
-      <button class="btn btn-gold btn-block" onclick="confirmNextBatsman()">✅ Confirm New Batsman</button>
+      <button class="btn btn-gold btn-block" style="margin-bottom:12px;" onclick="confirmNextBatsman()">✅ Confirm Selected Batsman</button>
+      <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:10px;">
+        <label>Ya Naya Random Batsman Add Karein:</label>
+        <div style="display:flex;gap:6px;">
+          <input id="nbNewName" placeholder="Naya batsman naam..." style="margin:0;" />
+          <button class="btn btn-green" style="white-space:nowrap;min-height:44px;" onclick="addRandomFromWicketModal()">+ Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Select Next Bowler After Over Complete (with Instant Add) -->
+  <div class="modal-bg" id="nextBowlerModal">
+    <div class="modal">
+      <div class="card-title"><span>🎯 Over Complete! Agla Bowler Chunein</span><button class="btn btn-dark btn-sm" onclick="closeModal('nextBowlerModal')">✕</button></div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Agle over ke liye bowler chunein:</p>
+      <select id="nblSelect"></select>
+      <button class="btn btn-gold btn-block" style="margin-bottom:12px;" onclick="confirmNextBowler()">✅ Confirm Bowler</button>
+      <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:10px;">
+        <label>Ya Naya Random Bowler Add Karein:</label>
+        <div style="display:flex;gap:6px;">
+          <input id="nblNewName" placeholder="Naya bowler naam..." style="margin:0;" />
+          <button class="btn btn-green" style="white-space:nowrap;min-height:44px;" onclick="addRandomFromOverModal()">+ Add</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -686,7 +768,7 @@
     <div class="modal">
       <div class="card-title"><span>👥 Manage Match Players</span><button class="btn btn-dark btn-sm" onclick="closeModal('liveSquadModal')">✕</button></div>
       <div class="std-field">
-        <label>Add Existing or New Player Name</label>
+        <label>Add Existing or New Random Player Name</label>
         <div style="display:flex;gap:6px;">
           <input id="lsName" placeholder="Naam likhein (e.g. Raju)" style="margin:0;" />
           <select id="lsTeam" style="width:110px;margin:0;"><option value="A">Team A</option><option value="B">Team B</option></select>
@@ -865,7 +947,6 @@
     }
     function closeSuccessPopup() { clearTimeout(successTimer); document.getElementById("successOverlay").classList.remove("show"); }
 
-    // PWA Service Worker registration
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
@@ -962,7 +1043,6 @@
       } catch { setSyncStatus("offline", "Offline"); }
     }
 
-    // Safe pullFromCloud — never wipes an ongoing local match
     async function pullFromCloud(manual = false) {
       try {
         const res = await fetch(DB_URL + "?t=" + Date.now());
@@ -1080,6 +1160,22 @@
       state.players.forEach(p => { const m = /^DCC(\d+)$/.exec(p.id); if (m) max = Math.max(max, parseInt(m[1], 10)); });
       return "DCC" + String(max + 1).padStart(3, "0");
     }
+    function createOrGetPlayerByName(name, defaultRole = "All-Rounder") {
+      let p = state.players.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (!p) {
+        p = {
+          id: generateNextId(),
+          name,
+          age: 0,
+          phone: "",
+          role: defaultRole,
+          photo: DEFAULT_AVATAR,
+          matches: 0, runs: 0, balls: 0, wickets: 0, fours: 0, sixes: 0
+        };
+        state.players.push(p);
+      }
+      return p;
+    }
     function compressPhoto(e) {
       const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
@@ -1148,13 +1244,7 @@
           ...existing,
           name,
           age: age ? parseInt(age, 10) : existing.age,
-          phone,
-          role,
-          matches,
-          runs,
-          wickets,
-          fours,
-          sixes,
+          phone, role, matches, runs, wickets, fours, sixes,
           photo: tempPhoto || existing.photo || DEFAULT_AVATAR
         };
         closeModal("playerModal");
@@ -1164,18 +1254,9 @@
       } else {
         const newId = generateNextId();
         state.players.push({
-          id: newId,
-          name,
-          age: age ? parseInt(age, 10) : 0,
-          phone,
-          role,
+          id: newId, name, age: age ? parseInt(age, 10) : 0, phone, role,
           photo: tempPhoto || DEFAULT_AVATAR,
-          matches,
-          runs,
-          balls: 0,
-          wickets,
-          fours,
-          sixes
+          matches, runs, balls: 0, wickets, fours, sixes
         });
         closeModal("playerModal");
         renderAll(); pushToCloud();
@@ -1209,18 +1290,29 @@
         </div>`).join("") || `<div class="empty">No players found.</div>`;
     }
 
-    // Team Search
+    // Team Search (Saved players + Instant Add)
     function showTeamSuggestions(team) {
       const input = document.getElementById(team === "A" ? "idInputA" : "idInputB");
       const box = document.getElementById(team === "A" ? "suggestA" : "suggestB");
-      const q = input.value.trim().toLowerCase();
+      const raw = input.value.trim();
+      const q = raw.toLowerCase();
       if (!q) { box.style.display = "none"; return; }
       const matches = state.players.filter(p => p.id.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)).slice(0, 8);
-      box.innerHTML = matches.length ? matches.map(p => `
+      const exactMatch = state.players.some(p => p.id.toLowerCase() === q || p.name.toLowerCase() === q);
+
+      let html = matches.map(p => `
         <div class="suggest-item" onclick="selectTeamPlayer('${team}', '${p.id}')">
           <span><b>${p.name}</b> <span style="font-size:11px;color:var(--muted);">(${p.role})</span></span>
           <span class="id-chip">${p.id}</span>
-        </div>`).join("") : `<div class="suggest-item" style="color:var(--muted);">No player found</div>`;
+        </div>`).join("");
+
+      if (!exactMatch) {
+        html += `<div class="suggest-item" style="background:rgba(16,185,129,0.18);color:#6ee7b7;" onclick="quickAddTeamPlayer('${team}')">
+          <span><b>+ Add "${raw}"</b> as new player</span>
+          <span style="font-size:11px;font-weight:700;">INSTANT</span>
+        </div>`;
+      }
+      box.innerHTML = html;
       box.style.display = "block";
     }
     function selectTeamPlayer(team, pid) {
@@ -1232,10 +1324,12 @@
     }
     function quickAddTeamPlayer(team) {
       const input = document.getElementById(team === "A" ? "idInputA" : "idInputB");
-      const q = input.value.trim().toLowerCase(); if (!q) return;
-      const p = state.players.find(x => x.id.toLowerCase() === q || x.name.toLowerCase().includes(q));
-      if (!p) return alert("Player nahi mila!");
+      const raw = input.value.trim(); if (!raw) return;
+      const q = raw.toLowerCase();
+      let p = state.players.find(x => x.id.toLowerCase() === q || x.name.toLowerCase() === q);
+      if (!p) p = createOrGetPlayerByName(raw, "All-Rounder");
       selectTeamPlayer(team, p.id);
+      renderAll();
     }
     function removeTeamPlayer(team, pid) {
       if (team === "A") setupTeamA = setupTeamA.filter(id => id !== pid);
@@ -1287,9 +1381,142 @@
     function sendWaToGroup() { window.open(`https://wa.me/?text=${encodeURIComponent(buildMatchMessage())}`, "_blank"); }
 
     // ====================================================
-    // LIVE ENGINE (AUTO-RESUME, NON-STRIKER, CLOUD SYNC)
+    // LIVE ENGINE (KDM SCORER STYLE + SMART SEARCH / INSTANT ADD)
     // ====================================================
     function currentInn() { return liveMatch.inning === 1 ? liveMatch.inn1 : liveMatch.inn2; }
+
+    function openQuickRandomModal(role) {
+      if (!liveMatch) return;
+      const labels = {
+        striker: "🏏 Select / Add Striker",
+        nonStriker: "🏏 Select / Add Non-Striker",
+        bowler: "🎯 Select / Add Bowler"
+      };
+      document.getElementById("qrTitle").textContent = labels[role] || "➕ Select / Add Player";
+      document.getElementById("qrTargetRole").value = role;
+      document.getElementById("qrName").value = "";
+      document.getElementById("qrSuggestBox").style.display = "none";
+      openModal("quickRandomModal");
+      setTimeout(() => document.getElementById("qrName").focus(), 100);
+    }
+
+    function showQuickRandomSuggestions() {
+      const input = document.getElementById("qrName");
+      const box = document.getElementById("qrSuggestBox");
+      const raw = input.value.trim();
+      const q = raw.toLowerCase();
+
+      if (!q) {
+        const topList = state.players.slice(0, 8);
+        box.innerHTML = topList.map(p => `
+          <div class="suggest-item" onclick="applyQuickRandomPlayer('${p.id}')">
+            <span><b>${p.name}</b> <span style="font-size:11px;color:var(--muted);">(${p.role})</span></span>
+            <span class="id-chip">${p.id}</span>
+          </div>`).join("");
+        box.style.display = topList.length ? "block" : "none";
+        return;
+      }
+
+      const matches = state.players.filter(p =>
+        p.id.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)
+      ).slice(0, 8);
+
+      const exactMatch = state.players.some(p =>
+        p.id.toLowerCase() === q || p.name.toLowerCase() === q
+      );
+
+      let html = matches.map(p => `
+        <div class="suggest-item" onclick="applyQuickRandomPlayer('${p.id}')">
+          <span><b>${p.name}</b> <span style="font-size:11px;color:var(--muted);">(${p.role})</span></span>
+          <span class="id-chip">${p.id}</span>
+        </div>`).join("");
+
+      if (!exactMatch) {
+        html += `<div class="suggest-item" style="background:rgba(16,185,129,0.18);color:#6ee7b7;" onclick="confirmQuickRandomAdd()">
+          <span><b>+ Add "${raw}"</b> as new player</span>
+          <span style="font-size:11px;font-weight:700;">INSTANT</span>
+        </div>`;
+      }
+
+      box.innerHTML = html;
+      box.style.display = "block";
+    }
+
+    function applyQuickRandomPlayer(pid) {
+      const role = document.getElementById("qrTargetRole").value;
+      const p = state.players.find(x => x.id === pid);
+      if (!p || !liveMatch) return;
+
+      if (role === "bowler") {
+        const bowlArr = liveMatch.batting === "A" ? liveMatch.playersB : liveMatch.playersA;
+        if (!bowlArr.includes(p.id)) bowlArr.push(p.id);
+        liveMatch.bowler = p.id;
+      } else {
+        const batArr = liveMatch.batting === "A" ? liveMatch.playersA : liveMatch.playersB;
+        if (!batArr.includes(p.id)) batArr.push(p.id);
+        if (role === "striker") liveMatch.striker = p.id;
+        else liveMatch.nonStriker = p.id;
+      }
+
+      document.getElementById("qrSuggestBox").style.display = "none";
+      closeModal("quickRandomModal");
+      populateLiveSelectors();
+      renderLiveScoreboard();
+      pushToCloud();
+      showSuccess("Selected!", `${p.name} (${p.id}) match mein set ho gaye.`);
+    }
+
+    function confirmQuickRandomAdd() {
+      const role = document.getElementById("qrTargetRole").value;
+      const raw = document.getElementById("qrName").value.trim();
+      if (!raw || !liveMatch) return alert("Player ya bowler ka naam likhein!");
+
+      const q = raw.toLowerCase();
+      let p = state.players.find(x => x.id.toLowerCase() === q || x.name.toLowerCase() === q);
+      if (!p) {
+        const defaultType = role === "bowler" ? "Bowling" : "Batting";
+        p = createOrGetPlayerByName(raw, defaultType);
+      }
+      applyQuickRandomPlayer(p.id);
+    }
+
+    function addRandomFromWicketModal() {
+      const name = document.getElementById("nbNewName").value.trim();
+      if (!name || !liveMatch) return alert("Naye batsman ka naam likhein!");
+      const p = createOrGetPlayerByName(name, "Batting");
+      const batArr = liveMatch.batting === "A" ? liveMatch.playersA : liveMatch.playersB;
+      if (!batArr.includes(p.id)) batArr.push(p.id);
+      liveMatch.striker = p.id;
+      document.getElementById("nbNewName").value = "";
+      closeModal("nextBatterModal");
+      populateLiveSelectors();
+      renderLiveScoreboard();
+      pushToCloud();
+      showSuccess("New Batsman!", `${p.name} crease par aa gaye.`);
+    }
+
+    function confirmNextBowler() {
+      liveMatch.bowler = document.getElementById("nblSelect").value;
+      closeModal("nextBowlerModal");
+      populateLiveSelectors();
+      renderLiveScoreboard();
+      pushToCloud();
+    }
+
+    function addRandomFromOverModal() {
+      const name = document.getElementById("nblNewName").value.trim();
+      if (!name || !liveMatch) return alert("Naye bowler ka naam likhein!");
+      const p = createOrGetPlayerByName(name, "Bowling");
+      const bowlArr = liveMatch.batting === "A" ? liveMatch.playersB : liveMatch.playersA;
+      if (!bowlArr.includes(p.id)) bowlArr.push(p.id);
+      liveMatch.bowler = p.id;
+      document.getElementById("nblNewName").value = "";
+      closeModal("nextBowlerModal");
+      populateLiveSelectors();
+      renderLiveScoreboard();
+      pushToCloud();
+      showSuccess("New Bowler!", `${p.name} naya over dalenge.`);
+    }
 
     function syncLiveMatchUI() {
       if (liveMatch) {
@@ -1425,14 +1652,14 @@
       inn.log.push({ val, sId, bId, comm, isLegal });
       recalculateMatchStats();
 
-      // Auto Strike Rotation on 1, 3 runs or end of over
       const isOddRun = (val === 1 || val === 3 || val === "LB" || val === "B");
       if (isOddRun) {
         const tmp = liveMatch.striker;
         liveMatch.striker = liveMatch.nonStriker;
         liveMatch.nonStriker = tmp;
       }
-      if (isLegal && inn.balls > 0 && inn.balls % 6 === 0) {
+      const isOverComplete = (isLegal && inn.balls > 0 && inn.balls % 6 === 0);
+      if (isOverComplete) {
         const tmp = liveMatch.striker;
         liveMatch.striker = liveMatch.nonStriker;
         liveMatch.nonStriker = tmp;
@@ -1442,7 +1669,6 @@
       renderLiveScoreboard();
       pushToCloud();
 
-      // Open New Batsman Modal on Wicket
       if (val === "W") {
         const batArr = liveMatch.batting === "A" ? liveMatch.playersA : liveMatch.playersB;
         document.getElementById("nbSelect").innerHTML = batArr.map(id => {
@@ -1450,6 +1676,14 @@
           return `<option value="${id}">${p ? p.name : id} (${id})</option>`;
         }).join("");
         openModal("nextBatterModal");
+      } else if (isOverComplete && inn.balls < liveMatch.overs * 6) {
+        const bowlArr = liveMatch.batting === "A" ? liveMatch.playersB : liveMatch.playersA;
+        document.getElementById("nblSelect").innerHTML = bowlArr.map(id => {
+          const p = state.players.find(x => x.id === id);
+          return `<option value="${id}">${p ? p.name : id} (${id})</option>`;
+        }).join("");
+        document.getElementById("nblSelect").value = liveMatch.bowler;
+        openModal("nextBowlerModal");
       }
     }
 
@@ -1527,11 +1761,7 @@
       const name = document.getElementById("lsName").value.trim();
       const team = document.getElementById("lsTeam").value;
       if (!name) return alert("Player ka naam likhein!");
-      let p = state.players.find(x => x.name.toLowerCase() === name.toLowerCase());
-      if (!p) {
-        p = { id: generateNextId(), name, age: 0, phone: "", role: "All-Rounder", photo: DEFAULT_AVATAR, matches: 0, runs: 0, balls: 0, wickets: 0, fours: 0, sixes: 0 };
-        state.players.push(p);
-      }
+      const p = createOrGetPlayerByName(name, "All-Rounder");
       if (team === "A" && !liveMatch.playersA.includes(p.id)) liveMatch.playersA.push(p.id);
       if (team === "B" && !liveMatch.playersB.includes(p.id)) liveMatch.playersB.push(p.id);
       document.getElementById("lsName").value = "";
@@ -1556,7 +1786,16 @@
       document.getElementById("liveMatchTitle").textContent = `${liveMatch.teamA} vs ${liveMatch.teamB} (Inn ${liveMatch.inning})`;
       document.getElementById("liveScoreText").textContent = `${inn.runs}/${inn.wickets}`;
       document.getElementById("liveOversText").textContent = `Overs: ${ov} / ${liveMatch.overs} | CRR: ${crr}`;
-      document.getElementById("liveTargetText").textContent = liveMatch.target ? `Target: ${liveMatch.target} | Need ${Math.max(0, liveMatch.target - inn.runs)}` : "";
+
+      if (liveMatch.target) {
+        const need = Math.max(0, liveMatch.target - inn.runs);
+        const ballsLeft = Math.max(0, (liveMatch.overs * 6) - inn.balls);
+        const rrr = ballsLeft > 0 ? ((need / ballsLeft) * 6).toFixed(2) : "0.00";
+        document.getElementById("liveTargetText").textContent =
+          need === 0 ? `Target Chased! Match Won!` : `Target: ${liveMatch.target} • Need ${need} in ${ballsLeft} balls (RRR: ${rrr})`;
+      } else {
+        document.getElementById("liveTargetText").textContent = "";
+      }
 
       const getPName = (id) => (state.players.find(x => x.id === id) || { name: id || "-" }).name;
       const bs1 = liveMatch.batStats[liveMatch.striker] || { runs: 0, balls: 0, fours: 0, sixes: 0 };
@@ -1580,13 +1819,21 @@
       });
       if (cur.length) overs.push({ num: overs.length + 1, balls: cur, runs: overRuns });
 
-      document.getElementById("overByOverLog").innerHTML = overs.reverse().map(ovObj => `
+      const thisOver = overs.length ? overs[overs.length - 1] : null;
+      document.getElementById("thisOverStrip").innerHTML = thisOver && thisOver.balls.length
+        ? `<span class="this-over-lbl">This Over:</span>` + thisOver.balls.map(b => {
+            const cls = b.val === "W" ? "w" : b.val === 4 ? "b4" : b.val === 6 ? "b6" : (b.val === "WD" || b.val === "NB" || b.val === "LB" || b.val === "B") ? "ex" : "";
+            return `<span class="ball-pill ${cls}" onclick="openEditBallModal(${b.idx})">${b.val}</span>`;
+          }).join("")
+        : `<span class="this-over-lbl">This Over: Ready</span>`;
+
+      document.getElementById("overByOverLog").innerHTML = [...overs].reverse().map(ovObj => `
         <div class="over-group">
           <div class="over-head"><span>Over ${ovObj.num}</span><span>${ovObj.runs} Runs</span></div>
           <div class="ball-log">
             ${ovObj.balls.map(b => {
               const cls = b.val === "W" ? "w" : b.val === 4 ? "b4" : b.val === 6 ? "b6" : (b.val === "WD" || b.val === "NB" || b.val === "LB" || b.val === "B") ? "ex" : "";
-              return `<button class="ball-pill ${cls}" onclick="openEditBallModal(${b.idx})">${b.val}</button>`;
+              return `<button class="ball-pill lg ${cls}" onclick="openEditBallModal(${b.idx})">${b.val}</button>`;
             }).join("")}
           </div>
         </div>`).join("") || `<div class="empty">Abhi koi ball nahi hui hai.</div>`;
@@ -1760,7 +2007,6 @@
       requireAdmin(() => { if (confirm("Reset ALL data?")) { state = JSON.parse(JSON.stringify(DEFAULT_DATA)); liveMatch = null; syncLiveMatchUI(); renderAll(); pushToCloud(); } });
     }
 
-    // Auto-save before browser back/close/refresh
     window.addEventListener("beforeunload", (e) => {
       if (liveMatch) {
         saveLocal();
@@ -1774,7 +2020,6 @@
       }
     });
 
-    // Init — auto-resume live match on reopen
     renderAll();
     if (liveMatch) {
       syncLiveMatchUI();
